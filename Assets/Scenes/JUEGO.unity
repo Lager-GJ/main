@@ -9477,12 +9477,12 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 991542899}
+  - component: {fileID: 991542900}
   - component: {fileID: 991542895}
   - component: {fileID: 991542894}
   - component: {fileID: 991542893}
   - component: {fileID: 991542897}
   - component: {fileID: 991542896}
-  - component: {fileID: 991542898}
   m_Layer: 0
   m_Name: Personaje
   m_TagString: Untagged
@@ -9555,7 +9555,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 57cb7acc2971efc44b97a67c281358aa, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 2cef94f77c1f4601ac179e13926f209c, type: 3}
   m_Color: {r: 0.29803923, g: 0.31764707, b: 0.3647059, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -9646,28 +9646,6 @@ CapsuleCollider2D:
   m_Offset: {x: -1.5880935, y: -1.1696186}
   m_Size: {x: 14.395261, y: 37.319077}
   m_Direction: 0
---- !u!95 &991542898
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 991542892}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 9626c2996d56e864d9826cf37e61afbe, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &991838848
 GameObject:
   m_ObjectHideFlags: 0
@@ -14613,3 +14591,59 @@ MonoBehaviour:
   posicion: {x: -0.15, y: 9.9}
   escala: 1.25
   ordenSobreLuis: 1
+--- !u!114 &991542900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 991542892}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e128c42b15d84464ab8e16a64e035d42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Terror.AspectoLuis
+  sinNada:
+    reposoDerecha: {fileID: 21300000, guid: 2cef94f77c1f4601ac179e13926f209c, type: 3}
+    caminarDerecha:
+    - {fileID: 21300000, guid: 8b417c674edc4855848285c769ad1e0d, type: 3}
+    - {fileID: 21300000, guid: d94b30c070da41fe9ba16da9a2f63c1e, type: 3}
+    - {fileID: 21300000, guid: e50124626d0d47f2bcda9afff8522fc7, type: 3}
+    - {fileID: 21300000, guid: d63b4a473bdf4e9d845820e1d46eaf6e, type: 3}
+    reposoIzquierda: {fileID: 21300000, guid: 7aa0b56da86b430cb303db3f51ec7126, type: 3}
+    caminarIzquierda:
+    - {fileID: 21300000, guid: d63543904ee942a2863bf8729ca5b841, type: 3}
+    - {fileID: 21300000, guid: 27d868270fca41dc874e745fd660936b, type: 3}
+    - {fileID: 21300000, guid: 3d1d06af2c50498c9028cec34c05688a, type: 3}
+    - {fileID: 21300000, guid: d5ccb3491add40bf964669a94dd539c7, type: 3}
+  conCaja:
+    reposoDerecha: {fileID: 21300000, guid: 0f97ff48439f4e57b2077de3e4e99378, type: 3}
+    caminarDerecha:
+    - {fileID: 21300000, guid: 1f74a3f567f3405ba7f1daf6451b4862, type: 3}
+    - {fileID: 21300000, guid: 7dfea88aae7247229487d64599bf1d5d, type: 3}
+    - {fileID: 21300000, guid: fb2f78572a3c4e0f857511efd016e93f, type: 3}
+    - {fileID: 21300000, guid: e358cb0704d8434da164ae4e6aeb0b65, type: 3}
+    reposoIzquierda: {fileID: 21300000, guid: 4d2d1c0f197442568070f99c57d0c207, type: 3}
+    caminarIzquierda:
+    - {fileID: 21300000, guid: df7b063ef4bc402dae6a5aa30e16e0f2, type: 3}
+    - {fileID: 21300000, guid: 151c2f9804474f29b8dcc16222ae5f94, type: 3}
+    - {fileID: 21300000, guid: e03a2a4ce5514652aa87a464e80d02c0, type: 3}
+    - {fileID: 21300000, guid: 514a2fccd0064a359f4069edc08246bc, type: 3}
+  conFosforo:
+    reposoDerecha: {fileID: 21300000, guid: e2289152326e4e988424c2efe913f06d, type: 3}
+    caminarDerecha:
+    - {fileID: 21300000, guid: 57498cbc716847f3bf98c7c4974761ff, type: 3}
+    - {fileID: 21300000, guid: d4b09935a9884190b9dcc87f815a6b2e, type: 3}
+    - {fileID: 21300000, guid: ea31cce139a4434aa2fdd8955c98add6, type: 3}
+    - {fileID: 21300000, guid: e63c72d23d694d75a92b1ad7a3e4141f, type: 3}
+    reposoIzquierda: {fileID: 21300000, guid: cfc0d4ab05074450acdd151228c3534a, type: 3}
+    caminarIzquierda:
+    - {fileID: 21300000, guid: 229759f6df974d0ba34defd1b652606f, type: 3}
+    - {fileID: 21300000, guid: 8539885574d54fd9bb030ff523399a87, type: 3}
+    - {fileID: 21300000, guid: d533cec41d2a4a0ba68b9980565a5d0b, type: 3}
+    - {fileID: 21300000, guid: 9187bf3230154b8086011e9e715e77db, type: 3}
+  empiezaConCaja: 0
+  cuadrosPorSegundo: 10
+  seguirPunta:
+  - {fileID: 1188288282}
+  - {fileID: 894249628}

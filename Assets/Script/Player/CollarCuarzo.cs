@@ -12,8 +12,8 @@ namespace Terror
     /// todos, rojo fosforescente pastel cuando se acaban (CuarzoColor). El dibujo es blanco
     /// y negro (collarCuarzo_Tintable.png) y el color se pone con el SpriteRenderer.
     ///
-    /// La cabeza de Luis no se mueve entre los cuadros de reposo y de caminata, así que
-    /// una sola posición sirve para todos. Se ve por encima de Luis y se desvanece junto
+    /// La posición inicial es la de "posicion"; después AspectoLuis la mueve con cada cuadro
+    /// del dibujo de Luis (mirando a la derecha o a la izquierda, reposo o caminata). Se ve por encima de Luis y se desvanece junto
     /// con él (LuisEnPrimerPlano recorre los SpriteRenderer hijos).
     ///
     /// Más adelante el cuarzo tendrá más funciones.
@@ -34,6 +34,7 @@ namespace Terror
         [SerializeField] private int ordenSobreLuis = 1;
 
         private SpriteRenderer dibujo;
+        private Transform raiz;
         private float mostrado;
 
         private void Awake()
@@ -42,6 +43,7 @@ namespace Terror
 
             var go = new GameObject("CollarCuarzo");
             go.transform.SetParent(transform, false);
+            raiz = go.transform;
             go.transform.localPosition = new Vector3(posicion.x, posicion.y, 0f);
             go.transform.localScale = Vector3.one * escala;
 
@@ -57,6 +59,15 @@ namespace Terror
                 dibujo.sortingLayerID = luis.sortingLayerID;
                 dibujo.sortingOrder = luis.sortingOrder + ordenSobreLuis;
             }
+        }
+
+        /// <summary>
+        /// Pone la argolla en otro lugar (AspectoLuis lo hace con cada cuadro: la cabeza cambia de sitio
+        /// entre mirar a la derecha y a la izquierda). Mismas unidades que "posicion".
+        /// </summary>
+        public void MoverA(Vector2 nueva)
+        {
+            if (raiz != null) raiz.localPosition = new Vector3(nueva.x, nueva.y, 0f);
         }
 
         private void Update()
