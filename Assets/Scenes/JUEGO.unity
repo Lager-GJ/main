@@ -7811,7 +7811,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Guardaste algo. Pulsa <space=0.35em><link=tecla><b><color=#FFFFFF><size=115%>I</size></color></b></link><space=0.35em>
+  m_text: "Pulsa <space=0.35em><link=tecla><b><color=#FFFFFF><size=115%>I</size></color></b></link><space=0.35em>
     o <space=0.35em><link=tecla><b><color=#FFFFFF><size=115%>Tab</size></color></b></link><space=0.35em>
     para ver lo que llevas.\nMientras miras algo de cerca, el <color=#FF5A3C>f\xF3sforo</color>
     no se gasta."
@@ -9476,6 +9476,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 991542899}
   - component: {fileID: 991542895}
   - component: {fileID: 991542894}
   - component: {fileID: 991542893}
@@ -10252,7 +10253,7 @@ MonoBehaviour:
     permanente: 0
     enCualquierOrden: 1
   - nombre: MsgLeer
-    disparador: 8
+    disparador: 3
     marcador: {fileID: 0}
     panel: {fileID: 931744251}
     esperaMovimiento: 0
@@ -13870,6 +13871,9 @@ MonoBehaviour:
   margen: {x: 36, y: 30}
   alto: 118
   colorLlama: {r: 1, g: 0.55, b: 0.12, a: 1}
+  cuarzo: {fileID: 21300000, guid: 75b9df036103469e862c16b1e5880a1c, type: 3}
+  altoCuarzo: 250
+  centroCuarzo: {x: 138, y: 270}
 --- !u!1 &2108168581
 GameObject:
   m_ObjectHideFlags: 0
@@ -14592,3 +14596,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   tintaOscuraEnElTexto: 1
+--- !u!114 &991542899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 991542892}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15b8a733990643a49e825b0d1856a639, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Terror.CollarCuarzo
+  collar: {fileID: 21300000, guid: 4723c8e326f2488ebb4e6d41aa742047, type: 3}
+  material: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  posicion: {x: -0.15, y: 9.9}
+  escala: 1.25
+  ordenSobreLuis: 1

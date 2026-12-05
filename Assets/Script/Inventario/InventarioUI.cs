@@ -84,12 +84,14 @@ namespace Terror
         {
             Inventario.OnObjetoAgregado += AlGuardar;
             Inventario.OnCambiado += Rearmar;
+            ObjetoRecogible.OnRecogido += AlRecogerObjeto;
         }
 
         private void OnDisable()
         {
             Inventario.OnObjetoAgregado -= AlGuardar;
             Inventario.OnCambiado -= Rearmar;
+            ObjetoRecogible.OnRecogido -= AlRecogerObjeto;
             FosforoManager.Instance?.ReanudarQuemado(this);
             TiempoLento.Soltar(this);
         }
@@ -179,22 +181,28 @@ namespace Terror
 
         // ---------- Aviso al guardar ----------
 
+        // La mochila sale al recoger la caja de fósforos (2026-11-29), antes de guardar el primer objeto.
+        private void AlRecogerObjeto(ObjetoRecogible _)
+        {
+            if (raiz == null || bolsaVisible) return;
+            MostrarBolsa();
+        }
+
+        private void MostrarBolsa()
+        {
+            bolsaVisible = true;
+            grupoBolsa.alpha = 1f;
+            grupoBolsa.blocksRaycasts = true;
+            grupoBolsa.interactable = true;
+            StartCoroutine(Pop(rectBolsa, 0.45f));
+        }
+
         private void AlGuardar(DefinicionObjeto def)
         {
             if (raiz == null) return;
 
-            if (!bolsaVisible)
-            {
-                bolsaVisible = true;
-                grupoBolsa.alpha = 1f;
-                grupoBolsa.blocksRaycasts = true;
-                grupoBolsa.interactable = true;
-                StartCoroutine(Pop(rectBolsa, 0.45f));
-            }
-            else
-            {
-                StartCoroutine(Pop(rectBolsa, 0.3f));
-            }
+            if (!bolsaVisible) MostrarBolsa();
+            else StartCoroutine(Pop(rectBolsa, 0.3f));
 
             Sonar(sonidoGuardar);
             // El aviso "Guardaste: ..." ya no sale (2026-11-17): al guardar algo salían tres
