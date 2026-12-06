@@ -30,6 +30,12 @@ public class NinoController : MonoBehaviour
     /// <summary>Mientras es true Luis no camina (por ejemplo, durante el fundido entre paredes).</summary>
     public bool Bloqueado { get; set; }
 
+    /// <summary>Hacia dónde mira Luis: 1 = derecha, -1 = izquierda. AspectoLuis elige el dibujo con esto.</summary>
+    public int Mirando { get; private set; } = 1;
+
+    /// <summary>true mientras Luis camina.</summary>
+    public bool Caminando { get; private set; }
+
     /// <summary>Cambia los límites del cuarto (cada pared tiene los suyos).</summary>
     public void SetLimites(float izquierdo, float derecho)
     {
@@ -107,13 +113,14 @@ public class NinoController : MonoBehaviour
 
             transform.position = new Vector3(nuevaX, transform.position.y, transform.position.z);
 
-            // Volteamos el sprite mirando hacia donde camina, para no depender de
-            // animaciones separadas de cada lado.
-            Vector3 escala = transform.localScale;
-            transform.localScale = new Vector3(Mathf.Sign(direccionX) * Mathf.Abs(escala.x), escala.y, escala.z);
+            // Ya no se voltea el sprite con escala negativa (2026-12-05): el arte tiene dibujos
+            // propios para la izquierda y AspectoLuis elige el cuadro según Mirando.
+            Mirando = direccionX < 0f ? -1 : 1;
         }
 
-        if (animator != null)
+        Caminando = caminando;
+
+        if (animator != null && animator.enabled)
             animator.SetBool("EstaCaminando", caminando);
     }
 }

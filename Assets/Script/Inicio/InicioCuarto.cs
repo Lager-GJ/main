@@ -118,6 +118,8 @@ namespace Terror.UI
 
         [Header("Caja de fósforos")]
         [SerializeField] private string nombreFosforos = "Fósforos «El Cuco»";
+        [Tooltip("Lo que se lee arriba al pasar el mouse por la caja: dice qué se hace con ella.")]
+        [SerializeField] private string verboFosforos = "Examinar la caja de fósforos";
         [SerializeField] private Sprite spriteFosforos;
         [SerializeField] private Vector2 posicionFosforos = new Vector2(40f, -10f);
         [SerializeField] private Vector2 tamanoFosforos = new Vector2(306f, 198f);
@@ -165,7 +167,7 @@ namespace Terror.UI
         [Header("Textos")]
         [TextArea(1, 3)] [SerializeField] private string textoAlAbrir = "Aquí guarda la abuelita sus cosas... y los fósforos.";
         [TextArea(1, 3)] [SerializeField] private string textoTomarFosforos = "«El Cuco»... «Cada llama tiene un precio». Qué raro.";
-        [TextArea(1, 3)] [SerializeField] private string textoPortazo = "¡PUM! La puerta se cerró sola... y con llave.";
+        [TextArea(1, 3)] [SerializeField] private string textoPortazo = "";
         [TextArea(1, 3)] [SerializeField] private string textoSinLuz = "Está muy oscuro. No veo nada.";
         [TextArea(1, 3)] [SerializeField] private string textoNotaAparece = "Debajo de los fósforos había una nota...";
         [SerializeField] private string textoAyudaCerrar = "Esc o clic afuera para volver al cuarto";
@@ -866,8 +868,8 @@ namespace Terror.UI
             if (UsaCuarto) brillo.gameObject.SetActive(false);
 
             // Arriba: abajo va la franja de subtítulos (2026-11-17).
-            textoEtiqueta = NuevoTexto("EtiquetaCajon", panel.transform, new Vector2(0f, 480f), new Vector2(1500f, 44f), 30f, FontStyles.Italic);
-            textoEtiqueta.color = new Color(0.85f, 0.85f, 0.85f, 0.95f);
+            textoEtiqueta = NuevoTexto("EtiquetaCajon", panel.transform, new Vector2(0f, 480f), new Vector2(1500f, 44f), 32f, FontStyles.Italic);
+            textoEtiqueta.color = ArteUI.TextoClaro;
             UIRuntime.Legible(textoEtiqueta);
 
             // El cajón se presenta como una tarjeta de Historia: con su borde blanco de tiza.
@@ -1124,7 +1126,9 @@ namespace Terror.UI
         {
             if (textoEtiqueta == null) return;
 
-            if (zonaEncima != null && !string.IsNullOrEmpty(zonaEncima.Nombre))
+            if (zonaEncima != null && zonaEncima == zonaFosforos && !string.IsNullOrEmpty(verboFosforos))
+                textoEtiqueta.text = verboFosforos;
+            else if (zonaEncima != null && !string.IsNullOrEmpty(zonaEncima.Nombre))
                 textoEtiqueta.text = zonaEncima.Nombre;
             else if (TarjetaAbierta || (vistaCaja != null && vistaCaja.Visible) ||
                      (PrimerPlanoObjeto.Instance != null && PrimerPlanoObjeto.Instance.Visible))
@@ -1215,6 +1219,15 @@ namespace Terror.UI
 
         private Image borde;
 
+        // Resalte propio de las zonas invisibles (la caja de fósforos, pintada en el fondo): un borde
+        // que brilla y late, el mismo del resto del cuarto. Medidas en unidades del Canvas del mundo.
+        private RectTransform resalte;
+        private Image imagenResalte;
+        private static readonly Color ColorResalte = new Color(1f, 0.83f, 0.52f, 1f);
+        private const float GrosorResalte = 16f;
+        private const float MargenResalte = 8f;
+        private const float VelocidadLatido = 4f;
+
         public string Nombre { get; private set; }
         public Image Imagen { get; private set; }
 
@@ -1227,13 +1240,62 @@ namespace Terror.UI
             Nombre = nombre;
             Imagen = imagen;
             borde = bordeSinDibujo;
+            if (Invisible) CrearResalte();
             AplicarTinte();
+        }
+
+        private void CrearResalte()
+        {
+            var go = new GameObject("Resalte", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(transform, false);
+            resalte = (RectTransform)go.transform;
+            resalte.anchorMin = resalte.anchorMax = resalte.pivot = new Vector2(0.5f, 0.5f);
+            resalte.anchoredPosition = Vector2.zero;
+            imagenResalte = go.GetComponent<Image>();
+            imagenResalte.sprite = ResaltadorInteractuables.SpriteBorde();
+            imagenResalte.type = Image.Type.Sliced;
+            imagenResalte.fillCenter = false;
+            imagenResalte.raycastTarget = false;
+            go.SetActive(false);
+        }
+
+        private void OcultarResalte()
+        {
+            if (resalte != null && resalte.gameObject.activeSelf) resalte.gameObject.SetActive(false);
+        }
+
+        // Mientras el mouse está encima: el borde se ajusta al rectángulo de la zona y late.
+        private void Update()
+        {
+            if (resalte == null) return;
+            int modo = Preferencias.ResaltadoObjetos; // 0 apagado, 1 normal, 2 alto contraste
+            if (!encima || bloqueada || modo == 0) { OcultarResalte(); return; }
+            if (!resalte.gameObject.activeSelf) resalte.gameObject.SetActive(true);
+
+            // Del Canvas del mundo a las unidades de esta zona (puede estar escalada por el cajón).
+            var raiz = GetComponentInParent<Canvas>()?.rootCanvas;
+            Vector3 escalaRaiz = raiz != null ? raiz.transform.lossyScale : Vector3.one;
+            Vector3 escala = transform.lossyScale;
+            float porX = Mathf.Abs(escala.x) > 0.0001f ? escalaRaiz.x / escala.x : 1f;
+            float porY = Mathf.Abs(escala.y) > 0.0001f ? escalaRaiz.y / escala.y : 1f;
+
+            float zoom = ResaltadorInteractuables.EscalaZoom();
+            bool alto = modo == 2;
+            float grosor = (alto ? GrosorResalte * 1.7f : GrosorResalte) * zoom;
+            float separacion = (MargenResalte * zoom + grosor) * 2f;
+            resalte.sizeDelta = ((RectTransform)transform).rect.size + new Vector2(separacion * porX, separacion * porY);
+            imagenResalte.pixelsPerUnitMultiplier = ResaltadorInteractuables.BordeSprite / (grosor * porX);
+
+            Color c = alto ? new Color(1f, 0.97f, 0.75f, 1f) : ColorResalte;
+            float a = Mathf.Lerp(alto ? 0.85f : 0.55f, 1f, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * VelocidadLatido));
+            imagenResalte.color = new Color(c.r, c.g, c.b, a);
         }
 
         internal void Bloquear()
         {
             bloqueada = true;
             Imagen.raycastTarget = false;
+            OcultarResalte();
             if (encima) dueno.EncimaDeZona(this, false);
             encima = false;
         }
@@ -1255,6 +1317,7 @@ namespace Terror.UI
         {
             if (encima && dueno != null) dueno.EncimaDeZona(this, false);
             encima = false;
+            OcultarResalte();
             transform.localScale = Vector3.one;
         }
 

@@ -70,10 +70,7 @@ namespace Terror.UI
                 return;
             }
 
-            escalaZoom = 1f;
-            var camara = CamaraController.Instance;
-            if (camara != null && camara.TamanoBase > 0f && Camera.main != null)
-                escalaZoom = Mathf.Clamp(Camera.main.orthographicSize / camara.TamanoBase, 0.2f, 1f);
+            escalaZoom = EscalaZoom();
 
             bool alto = modo == 2;
             Ubicar(objetivo, (alto ? grosor * 1.7f : grosor) * escalaZoom);
@@ -84,6 +81,15 @@ namespace Terror.UI
 
             var etiqueta = objetivo.GetComponentInParent<EtiquetaObjeto>();
             MostrarEtiqueta(etiqueta != null ? etiqueta.texto : null);
+        }
+
+        /// <summary>Cuánto está acercada la cámara (1 = normal, menos = acercada). Afina el borde.</summary>
+        internal static float EscalaZoom()
+        {
+            var camara = CamaraController.Instance;
+            if (camara != null && camara.TamanoBase > 0f && Camera.main != null)
+                return Mathf.Clamp(Camera.main.orthographicSize / camara.TamanoBase, 0.2f, 1f);
+            return 1f;
         }
 
         private void OnDisable()
@@ -191,7 +197,10 @@ namespace Terror.UI
 
         private static bool Tocable(GameObject g)
         {
-            if (g.GetComponent<ZonaCajon>() != null) return true;            // el cajón decide si se puede
+            // El cajón decide si se puede. Las zonas invisibles (la caja de fósforos, pintada en el
+            // fondo) dibujan su propio borde: ZonaCajon.
+            var zona = g.GetComponent<ZonaCajon>();
+            if (zona != null) return !zona.Invisible;
             if (g.GetComponent<ObjetoInventario>() != null) return true;     // sin luz ni se ve
             if (g.GetComponent<ObjetoNarrable>() != null) return HayLuz;
             if (g.GetComponent<ObjetoEnPrimerPlano>() != null) return HayLuz;
@@ -243,7 +252,16 @@ namespace Terror.UI
         }
 
         private const int TamSprite = 64;
-        private const float BordeSprite = 24f;
+        internal const float BordeSprite = 24f;
+
+        private static Sprite spriteBorde;
+
+        /// <summary>El sprite del borde que brilla (9-slice), compartido con quien dibuje un resalte propio.</summary>
+        internal static Sprite SpriteBorde()
+        {
+            if (spriteBorde == null) spriteBorde = CrearSprite();
+            return spriteBorde;
+        }
 
         private void Construir()
         {
