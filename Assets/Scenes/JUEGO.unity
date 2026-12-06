@@ -732,9 +732,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Pulsa <space=0.5em><link=tecla><b><size=115%>E</size></b></link><space=0.5em>
-    para encender un <color=#9B1B0E>f\xF3sforo</color>. Solo tienes <b>4</b>
-    f\xF3sforos."
+  m_text: "Pulsa <space=0.5em><link=tecla><b><size=115%>E</size></b></link><space=0.5em> para encender y apagar un <color=#9B1B0E>f\xF3sforo</color>. Tienes <b>20</b> f\xF3sforos, as\xED que \xFAsalos con cuidado.<size=40%>\n\n</size>Recuerda: la luz te permite ver, pero tambi\xE9n revela tu presencia."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 21c911762b0085843a25967b0b48a1c0, type: 2}
   m_sharedMaterial: {fileID: 8858683890673008838, guid: 21c911762b0085843a25967b0b48a1c0, type: 2}
@@ -4613,7 +4611,7 @@ MonoBehaviour:
   textoAlAbrir: "Aqu\xED guarda la abuelita sus cosas... y los f\xF3sforos."
   textoTomarFosforos: "\xABEl Cuco\xBB... \xABCada llama tiene un precio\xBB. Qu\xE9
     raro."
-  textoPortazo: "\xA1PUM! La puerta se cerr\xF3 sola... y con llave."
+  textoPortazo: 
   textoSinLuz: "Est\xE1 muy oscuro. No veo nada."
   textoNotaAparece: "Debajo de los f\xF3sforos hab\xEDa una nota..."
   textoAyudaCerrar: Esc o clic afuera para volver al cuarto
@@ -8728,15 +8726,16 @@ MonoBehaviour:
   imagenDespues: {fileID: 21300000, guid: ebd5d648d3a84057b94f54980b695928, type: 3}
   textoAntes: A oscuras
   textoDespues: "Con un f\xF3sforo"
-  tamano: {x: 1080, y: 700}
+  tamano: {x: 1080, y: 900}
   posicion: {x: 0, y: 0}
   papel: {fileID: 21300000, guid: 842d8da0c6304048b81b8975f74d07a2, type: 3}
   tinta: {r: 0.2, g: 0.13, b: 0.09, a: 1}
   encabezado: INSTRUCCIONES
   colorFondo: {r: 0.06, g: 0.06, b: 0.07, a: 0.94}
-  textoBoton: Entendido
+  textoBoton: Siguiente
   teclaQueCierra: 19
   fuente: {fileID: 0}
+  cuarzo: {fileID: 21300000, guid: 75b9df036103469e862c16b1e5880a1c, type: 3}
 --- !u!114 &951000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
