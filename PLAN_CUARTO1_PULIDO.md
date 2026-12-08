@@ -71,6 +71,11 @@ _Acordado el 2026-11-17 entre David y Claude, a partir de la partida grabada ese
 
 ## Fase 3: perder, ganar y guardar
 
+> **Estado (2026-12-07):** rama `feat/fase3-perder-ganar`. Compila con el csc de Unity (0 errores), **sin probar en Play**.
+> - 3.1: `PantallaDerrota` agrega, 1.5 s después de que aparece «FREGASTE», un botón de papel **«Intentar de nuevo»** (abajo al centro). Pone `InicioCuarto.OmitirTutorial = true` y recarga JUEGO, así que se vuelve con la caja de fósforos en la mano, sin intro ni tutorial. El botón viejo «Volver» (al menú) sigue igual.
+> - 3.2: revisado en código y escena: `L1Controller` está en `GameGanarPerderManager` (activo) con `Leyenda_L1_HabitacionProhibida`, cuyo `siguienteLeyenda` es el cuarto 2. Al ganar guarda en `PlayerPrefs` con `Save()` inmediato. Falta probarlo en Play: ganar, cerrar el juego, abrir Niveles y ver el cuarto 2 desbloqueado.
+> - «Reiniciar» del menú de pausa sigue repitiendo el tutorial (no se tocó).
+
 | # | Qué | Listo cuando |
 |---|---|---|
 | 3.1 | Después de «FREGASTE», un botón **«Intentar de nuevo»** reinicia el cuarto sin repetir la intro | Al perder se vuelve a jugar en un clic |
