@@ -732,7 +732,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Pulsa <space=0.5em><link=tecla><b><size=115%>E</size></b></link><space=0.5em> para encender y apagar un <color=#9B1B0E>f\xF3sforo</color>. Tienes <b>20</b> f\xF3sforos, as\xED que \xFAsalos con cuidado.<size=40%>\n\n</size>Recuerda: la luz te permite ver, pero tambi\xE9n revela tu presencia."
+  m_text: "Pulsa <space=0.5em><link=tecla><b><size=115%>E</size></b></link><space=0.5em> para encender un <color=#9B1B0E>f\xF3sforo</color> y <space=0.5em><link=tecla><b><size=115%>Q</size></b></link><space=1.1em> para apagarlo. Tienes <b>4</b> f\xF3sforos, as\xED que \xFAsalos con cuidado.<size=40%>\n\n</size>Recuerda: la luz te permite ver, pero tambi\xE9n revela tu presencia."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 21c911762b0085843a25967b0b48a1c0, type: 2}
   m_sharedMaterial: {fileID: 8858683890673008838, guid: 21c911762b0085843a25967b0b48a1c0, type: 2}
@@ -13710,6 +13710,7 @@ GameObject:
   - component: {fileID: 2087550694}
   - component: {fileID: 2087550693}
   - component: {fileID: 2087550695}
+  - component: {fileID: 2087550698}
   - component: {fileID: 910000011}
   m_Layer: 0
   m_Name: FosforoManager
@@ -13753,6 +13754,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2087550698
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2087550692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce5c747d88034c67bdd8f66c1e8b8704, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Terror.PeligroCuarzo
+  subidaPorFosforo: 0.35
+  segundosParaCalmarse: 20
+  esperaAntesDeCalmarse: 2
+  pierdeAlLlenarse: 1
 --- !u!114 &2087550695
 MonoBehaviour:
   m_ObjectHideFlags: 0

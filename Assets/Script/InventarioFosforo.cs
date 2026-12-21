@@ -27,12 +27,16 @@ public class InventarioFosforo : MonoBehaviour
     [SerializeField] private Sprite[] estados = new Sprite[5];
 
     [Header("Cuarzo (a la izquierda, debajo de la mochila)")]
-    [Tooltip("cuarzoHUD_Tintable.png: el cuarzo en blanco y negro; se tiñe de verde a rojo según los fósforos que quedan. Vacío = no se muestra.")]
+    [Tooltip("cuarzoHUD_Tintable.png: el cuarzo en blanco y negro; se tiñe de gris a rojo según el peligro. Vacío = no se muestra. Solo se usa si faltan las piezas de la «Caja cristal».")]
     [SerializeField] private Sprite cuarzo;
     [Tooltip("Alto del cuarzo en pantalla (1920x1080).")]
     [SerializeField] private float altoCuarzo = 250f;
     [Tooltip("Centro del cuarzo desde la esquina de arriba a la izquierda, en píxeles de 1920x1080.")]
     [SerializeField] private Vector2 centroCuarzo = new Vector2(138f, 270f);
+    [Tooltip("Ancho de la «Caja cristal» (fondo + cuarzo + barra) en pantalla.")]
+    [SerializeField] private float anchoCajaCristal = 480f;
+    [Tooltip("Centro de la «Caja cristal» desde la esquina de arriba a la izquierda, en píxeles de 1920x1080.")]
+    [SerializeField] private Vector2 centroCajaCristal = new Vector2(270f, 245f);
 
     [Header("Lugar")]
     [Tooltip("Distancia a la esquina de arriba a la derecha, en píxeles de 1920x1080.")]
@@ -182,20 +186,44 @@ public class InventarioFosforo : MonoBehaviour
         ArmarCuarzo(padre);
     }
 
-    // El cuarzo del collar de Luis, en grande a la izquierda: cambia de verde a rojo como los fósforos.
+    // El peligro que marca el cuarzo, a la izquierda: gris en calma, rojo cuando la Presencia está cerca.
     // Se prende y se apaga junto con la caja de fósforos (mismo ContenedorFosforos).
     private void ArmarCuarzo(Transform padre)
     {
-        if (cuarzo == null) return;
+        Sprite fondo = ArteUI.Recurso(ArteUI.CristalFondo), icono = ArteUI.Recurso(ArteUI.CristalIcono);
+        Sprite vacia = ArteUI.Recurso(ArteUI.CristalBarraVacia), llena = ArteUI.Recurso(ArteUI.CristalBarraLlena);
+        bool conCaja = fondo != null && icono != null && vacia != null && llena != null;
+        if (!conCaja && cuarzo == null) return;
+
         cuarzoRaiz = NuevoRect("CuarzoHUD", padre, Vector2.zero, Vector2.zero);
         cuarzoRaiz.SetSiblingIndex(raiz.GetSiblingIndex() + 1);
         cuarzoRaiz.anchorMin = cuarzoRaiz.anchorMax = new Vector2(0f, 1f);
         cuarzoRaiz.pivot = new Vector2(0.5f, 0.5f);
-        cuarzoRaiz.anchoredPosition = new Vector2(centroCuarzo.x, -centroCuarzo.y);
-        cuarzoRaiz.sizeDelta = new Vector2(altoCuarzo * cuarzo.rect.width / cuarzo.rect.height, altoCuarzo);
         grupoCuarzo = cuarzoRaiz.gameObject.AddComponent<CanvasGroup>();
         grupoCuarzo.blocksRaycasts = false;
         grupoCuarzo.interactable = false;
+
+        if (conCaja)
+        {
+            // Piezas del equipo («Caja cristal», 2026-12-21), a escala del fondo (1077 x 222).
+            float k = anchoCajaCristal / fondo.rect.width;
+            cuarzoRaiz.anchoredPosition = new Vector2(centroCajaCristal.x, -centroCajaCristal.y);
+            cuarzoRaiz.sizeDelta = fondo.rect.size * k;
+            NuevaImagen("Fondo", cuarzoRaiz, Vector2.zero, cuarzoRaiz.sizeDelta, fondo);
+            var gema = NuevaImagen("Cuarzo", cuarzoRaiz, new Vector2(-425f, 8f) * k, icono.rect.size * k, icono);
+            NuevaImagen("BarraVacia", cuarzoRaiz, new Vector2(55f, 8f) * k, vacia.rect.size * k, vacia);
+            var barra = NuevaImagen("BarraLlena", cuarzoRaiz, new Vector2(55f, 8f) * k, llena.rect.size * k, llena);
+            barra.type = Image.Type.Filled;
+            barra.fillMethod = Image.FillMethod.Horizontal;
+            barra.fillOrigin = (int)Image.OriginHorizontal.Left;
+            barra.fillAmount = 0f;
+            foreach (var g in cuarzoRaiz.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
+            gema.gameObject.AddComponent<Terror.CuarzoHUD>().Barra = barra;
+            return;
+        }
+
+        cuarzoRaiz.anchoredPosition = new Vector2(centroCuarzo.x, -centroCuarzo.y);
+        cuarzoRaiz.sizeDelta = new Vector2(altoCuarzo * cuarzo.rect.width / cuarzo.rect.height, altoCuarzo);
 
         var imagen = cuarzoRaiz.gameObject.AddComponent<Image>();
         imagen.sprite = cuarzo;

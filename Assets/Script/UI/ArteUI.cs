@@ -35,6 +35,10 @@ namespace Terror.UI
         public const string IconoFosforoDisponible = "UI/Ícono · Estado=Disponible";
         public const string IconoFosforoGastado = "UI/Ícono · Estado=Gastado";
         public const string IconoCerrar = "UI/Ícono · Cerrar";
+        public const string CristalFondo = "UI/Cristal_Fondo";
+        public const string CristalIcono = "UI/Cristal_Icono";
+        public const string CristalBarraVacia = "UI/Cristal_BarraVacia";
+        public const string CristalBarraLlena = "UI/Cristal_BarraLlena";
 
         /// <summary>Un sprite de Resources por su ruta (con caché). Null si no existe.</summary>
         public static Sprite Recurso(string ruta)

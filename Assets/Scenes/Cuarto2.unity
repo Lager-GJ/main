@@ -3673,6 +3673,7 @@ GameObject:
   - component: {fileID: 2087550694}
   - component: {fileID: 2087550693}
   - component: {fileID: 2087550695}
+  - component: {fileID: 2087550698}
   - component: {fileID: 910000011}
   m_Layer: 0
   m_Name: FosforoManager
@@ -3711,6 +3712,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2087550698
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2087550692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce5c747d88034c67bdd8f66c1e8b8704, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Terror.PeligroCuarzo
+  subidaPorFosforo: 0.35
+  segundosParaCalmarse: 20
+  esperaAntesDeCalmarse: 2
+  pierdeAlLlenarse: 1
 --- !u!114 &2087550695
 MonoBehaviour:
   m_ObjectHideFlags: 0

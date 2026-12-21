@@ -4,12 +4,12 @@ namespace Terror
 {
     /// <summary>
     /// El collar con el cuarzo que Luis lleva siempre puesto (2026-11-29). Dibuja el collar
-    /// como un SpriteRenderer hijo, colgado del cuello. El cuarzo es verde fosforescente
-    /// pastel y se dibuja con un material sin luz 2D (Sprite-Unlit-Default), así brilla
+    /// como un SpriteRenderer hijo, colgado del cuello. El cuarzo
+    /// se dibuja con un material sin luz 2D (Sprite-Unlit-Default), así brilla
     /// aunque el cuarto esté a oscuras.
     ///
-    /// El color del cuarzo cambia con los fósforos que quedan: verde fosforescente pastel con
-    /// todos, rojo fosforescente pastel cuando se acaban (CuarzoColor). El dibujo es blanco
+    /// El color del cuarzo cambia con el peligro: gris en calma, rojo cuando la Presencia está
+    /// cerca (PeligroCuarzo y CuarzoColor). El dibujo es blanco
     /// y negro (collarCuarzo_Tintable.png) y el color se pone con el SpriteRenderer.
     ///
     /// La posición inicial es la de "posicion"; después AspectoLuis la mueve con cada cuadro
