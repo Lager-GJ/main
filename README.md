@@ -23,6 +23,8 @@ Este directorio (`final/Main1Escenario/`) es el repo real y activo. Todo el trab
 - **`../CLAUDE.md`** (en `final/`, fuera de este repo) — guía técnica para trabajar en el código: convenciones de escenas, gotchas conocidos.
 - **`FLUJO_GIT.md`** — ramas, remotos y reglas de `main`.
 - **`GUIA_CUARTO_2_PATIO.md`** — notas específicas del cuarto 2.
+- **`PLAN_CUARTO1_PULIDO.md`** — plan por fases para terminar el cuarto 1.
+- **`PLAN_2_5D.md`** — propuesta para pasar a 2.5D (capas con parallax + luz 2D con normal maps): fases, arte que se necesita y riesgos. Versión para compartir: https://claude.ai/artifact/AVRo8oSqNmV8QDdH6p12NF
 - **`GUIA_ARMARIO.md`** — el armario en primer plano: vista a pantalla completa, zonas clicables y la lata escondida en el cajón.
 
 ## Arquitectura (resumen)
