@@ -1,0 +1,55 @@
+using UnityEngine;
+
+namespace Terror.Prueba3D
+{
+    /// <summary>
+    /// PRUEBA 3D (2026-12-21). Luis sigue siendo un dibujo: AspectoLuis elige el cuadro como
+    /// siempre y este componente lo copia a dos planos. Uno se ve y no recibe la luz (los
+    /// dibujos con fósforo ya traen su luz pintada); el otro solo proyecta la sombra.
+    /// </summary>
+    public class LuisEnPlano3D : MonoBehaviour
+    {
+        [SerializeField] private SpriteRenderer origen;
+        [SerializeField] private MeshRenderer dibujo;
+        [SerializeField] private MeshRenderer sombra;
+        [SerializeField] private CamaraPared3D camara;
+        [SerializeField, Range(0f, 1f)] private float brilloAOscuras = 0.12f;
+        [SerializeField, Range(0f, 2f)] private float brilloConLuz = 1f;
+        [Tooltip("Tono de Luis con el fósforo encendido: cálido, como el cuarto.")]
+        [SerializeField] private Color tonoConLuz = new Color(1f, 0.8f, 0.58f);
+        [Tooltip("Tono de Luis a oscuras.")]
+        [SerializeField] private Color tonoAOscuras = new Color(0.85f, 0.9f, 1f);
+
+        private static readonly int Mapa = Shader.PropertyToID("_BaseMap"), Tinte = Shader.PropertyToID("_BaseColor");
+        private MaterialPropertyBlock bloque;
+        private float brillo;
+
+        private void Awake()
+        {
+            bloque = new MaterialPropertyBlock();
+            brillo = brilloAOscuras;
+        }
+
+        private void LateUpdate()
+        {
+            origen.enabled = false; // en 3D el SpriteRenderer solo sirve para saber qué cuadro toca
+            bool visible = camara == null || !camara.Enfocada;
+            dibujo.enabled = sombra.enabled = visible && origen.sprite != null;
+            if (!dibujo.enabled) return;
+
+            var fm = FosforoManager.Instance;
+            float destino = Mathf.Lerp(brilloAOscuras, brilloConLuz, fm != null ? fm.FuerzaLlama : 0f);
+            brillo = Mathf.MoveTowards(brillo, destino, Time.deltaTime * 6f);
+
+            Bounds b = origen.sprite.bounds;
+            dibujo.transform.localPosition = sombra.transform.localPosition = b.center;
+            dibujo.transform.localScale = sombra.transform.localScale = new Vector3(b.size.x, b.size.y, 1f);
+            bloque.SetTexture(Mapa, origen.sprite.texture);
+            Color tono = Color.Lerp(tonoAOscuras, tonoConLuz, Mathf.InverseLerp(brilloAOscuras, brilloConLuz, brillo)) * brillo;
+            tono.a = 1f;
+            bloque.SetColor(Tinte, tono);
+            dibujo.SetPropertyBlock(bloque);
+            sombra.SetPropertyBlock(bloque);
+        }
+    }
+}
