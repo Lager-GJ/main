@@ -142,6 +142,10 @@ namespace Terror.UI
 
         private void Start()
         {
+            // Al perder (o ganar) los mensajes se van: no queda el "Objetivo: ..." sobre el final.
+            if (GameStateManager.Instance != null)
+                GameStateManager.Instance.OnStateChanged += AlCambiarEstado;
+
             if (jugador == null)
             {
                 var nino = FindFirstObjectByType<NinoController>();
@@ -166,6 +170,34 @@ namespace Terror.UI
             }
 
             if (pasos.Length == 0) terminado = true;
+        }
+
+        private void OnDestroy()
+        {
+            if (GameStateManager.Instance != null)
+                GameStateManager.Instance.OnStateChanged -= AlCambiarEstado;
+        }
+
+        // Derrota o victoria: se apagan todos los mensajes del tutorial, también el objetivo fijo,
+        // y el tutorial se da por terminado.
+        private void AlCambiarEstado(GameState estado)
+        {
+            if (estado != GameState.Derrota && estado != GameState.Victoria) return;
+
+            foreach (var paso in pasos) Apagar(paso.panel);
+            Apagar(panelPermanente);
+            Apagar(panelPendiente);
+            panelPermanente = null;
+            panelPendiente = null;
+
+            if (pausandoJuego)
+            {
+                Time.timeScale = 1f;
+                pausandoJuego = false;
+            }
+            DesbloquearFosforos();
+            mensajeVisible = false;
+            terminado = true;
         }
 
         private void Update()

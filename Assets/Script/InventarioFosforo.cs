@@ -26,6 +26,14 @@ public class InventarioFosforo : MonoBehaviour
     [Tooltip("Índice = fósforos que quedan: 0 = los cuatro gastados ... 4 = los cuatro nuevos (HUD_Fosforos_0..4).")]
     [SerializeField] private Sprite[] estados = new Sprite[5];
 
+    [Header("Cuarzo (a la izquierda, debajo de la mochila)")]
+    [Tooltip("cuarzoHUD_Tintable.png: el cuarzo en blanco y negro; se tiñe de verde a rojo según los fósforos que quedan. Vacío = no se muestra.")]
+    [SerializeField] private Sprite cuarzo;
+    [Tooltip("Alto del cuarzo en pantalla (1920x1080).")]
+    [SerializeField] private float altoCuarzo = 250f;
+    [Tooltip("Centro del cuarzo desde la esquina de arriba a la izquierda, en píxeles de 1920x1080.")]
+    [SerializeField] private Vector2 centroCuarzo = new Vector2(138f, 270f);
+
     [Header("Lugar")]
     [Tooltip("Distancia a la esquina de arriba a la derecha, en píxeles de 1920x1080.")]
     [SerializeField] private Vector2 margen = new Vector2(36f, 30f);
@@ -42,6 +50,8 @@ public class InventarioFosforo : MonoBehaviour
 
     private RectTransform raiz;
     private CanvasGroup grupo;
+    private RectTransform cuarzoRaiz;
+    private CanvasGroup grupoCuarzo;
     private Image etiqueta;
     private Image llama;
     // Arte por piezas (hoja de diseño 2026-11-21): pestaña + caja + 4 fósforos. Sin ellas, se usan los 'estados'.
@@ -72,6 +82,7 @@ public class InventarioFosforo : MonoBehaviour
         FosforoManager.OnFosforosRestantesCambiado += AlCambiarCantidad;
         FosforoManager.OnFosforoEncendido += AlEncender;
         if (raiz != null) raiz.gameObject.SetActive(true);
+        if (cuarzoRaiz != null) cuarzoRaiz.gameObject.SetActive(true);
         quedan = FosforoManager.Instance != null ? FosforoManager.Instance.FosforosRestantes : 0;
         DejarEnReposo();
     }
@@ -82,11 +93,13 @@ public class InventarioFosforo : MonoBehaviour
         FosforoManager.OnFosforoEncendido -= AlEncender;
         animacion = null; // Unity corta las coroutines al apagar el objeto
         if (raiz != null) raiz.gameObject.SetActive(false);
+        if (cuarzoRaiz != null) cuarzoRaiz.gameObject.SetActive(false);
     }
 
     private void OnDestroy()
     {
         if (raiz != null) Destroy(raiz.gameObject);
+        if (cuarzoRaiz != null) Destroy(cuarzoRaiz.gameObject);
     }
 
     private void AlCambiarCantidad(int restantes)
@@ -128,6 +141,7 @@ public class InventarioFosforo : MonoBehaviour
         bool tapada = (cajaGrande != null || Time.frameCount % 20 == 0) && CajaGrandeEnPantalla();
         visible = Mathf.MoveTowards(visible, tapada ? 0f : 1f, Time.unscaledDeltaTime * 4f);
         grupo.alpha = visible;
+        if (grupoCuarzo != null) grupoCuarzo.alpha = visible;
     }
 
     // ---------- Armado ----------
@@ -164,6 +178,30 @@ public class InventarioFosforo : MonoBehaviour
         llama.color = new Color(colorLlama.r, colorLlama.g, colorLlama.b, 0f);
 
         foreach (var g in raiz.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
+
+        ArmarCuarzo(padre);
+    }
+
+    // El cuarzo del collar de Luis, en grande a la izquierda: cambia de verde a rojo como los fósforos.
+    // Se prende y se apaga junto con la caja de fósforos (mismo ContenedorFosforos).
+    private void ArmarCuarzo(Transform padre)
+    {
+        if (cuarzo == null) return;
+        cuarzoRaiz = NuevoRect("CuarzoHUD", padre, Vector2.zero, Vector2.zero);
+        cuarzoRaiz.SetSiblingIndex(raiz.GetSiblingIndex() + 1);
+        cuarzoRaiz.anchorMin = cuarzoRaiz.anchorMax = new Vector2(0f, 1f);
+        cuarzoRaiz.pivot = new Vector2(0.5f, 0.5f);
+        cuarzoRaiz.anchoredPosition = new Vector2(centroCuarzo.x, -centroCuarzo.y);
+        cuarzoRaiz.sizeDelta = new Vector2(altoCuarzo * cuarzo.rect.width / cuarzo.rect.height, altoCuarzo);
+        grupoCuarzo = cuarzoRaiz.gameObject.AddComponent<CanvasGroup>();
+        grupoCuarzo.blocksRaycasts = false;
+        grupoCuarzo.interactable = false;
+
+        var imagen = cuarzoRaiz.gameObject.AddComponent<Image>();
+        imagen.sprite = cuarzo;
+        imagen.preserveAspect = true;
+        imagen.raycastTarget = false;
+        cuarzoRaiz.gameObject.AddComponent<Terror.CuarzoHUD>();
     }
 
     // Medidas en píxeles del dibujo de la pestaña (441 x 160): caja a la izquierda, 4 fósforos a la derecha.
