@@ -1,5 +1,7 @@
 # Plan: Lumbre en 2.5D (capas + luz)
 
+> **Reemplazado el 2026-12-21 por `PLAN_3D.md`** (opción B: 3D con los dibujos del equipo). Se guarda como referencia.
+
 > Creado 2026-11-29. Combina dos técnicas: **A) capas con parallax** y **B) luz 2D con normal maps**.
 > **Versión para compartir con el equipo:** https://claude.ai/artifact/AVRo8oSqNmV8QDdH6p12NF (estado: propuesta, sin empezar).
 > El juego sigue siendo 2D por dentro: no cambian los acertijos, los primeros planos ni la lógica de paredes.

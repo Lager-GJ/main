@@ -24,6 +24,7 @@ Este directorio (`final/Main1Escenario/`) es el repo real y activo. Todo el trab
 - **`FLUJO_GIT.md`** — ramas, remotos y reglas de `main`.
 - **`GUIA_CUARTO_2_PATIO.md`** — notas específicas del cuarto 2.
 - **`PLAN_CUARTO1_PULIDO.md`** — plan por fases para terminar el cuarto 1.
+- **`PLAN_3D.md`** — el camino elegido (21/12): cada pared en 3D con el dibujo del equipo proyectado, sombras reales del fósforo y Luis caminando en profundidad. Qué está hecho (pared 4, escena de prueba), cómo probarlo, el siguiente paso (paredes 1 a 3) y cómo pasar el juego después.
 - **`PLAN_2_5D.md`** — propuesta para pasar a 2.5D (capas con parallax + luz 2D con normal maps): fases, arte que se necesita y riesgos. Versión para compartir: https://claude.ai/artifact/AVRo8oSqNmV8QDdH6p12NF
 - **`GUIA_ARMARIO.md`** — el armario en primer plano: vista a pantalla completa, zonas clicables y la lata escondida en el cajón.
 
