@@ -20,6 +20,8 @@ namespace Terror
         [TextArea(1, 3)] [SerializeField] private string subtitulo = "Solo eran hilos y agujas...";
         [SerializeField] private string textoMenu = "Menú principal";
         [SerializeField] private string textoSiguiente = "Siguiente nivel";
+        [Tooltip("Se muestra en vez del botón mientras no haya escena del siguiente nivel.")]
+        [SerializeField] private string textoContinuara = "Continuará...";
         [SerializeField] private TMP_FontAsset fuente;
 
         private GameObject raiz;
@@ -65,8 +67,13 @@ namespace Terror
             sub.text = subtitulo;
             sub.color = new Color(0.9f, 0.85f, 0.75f, 0.95f);
 
-            Boton("BotonMenu", new Vector2(-280f, -130f), textoMenu, () => Ir(escenaMenuPrincipal));
-            Boton("BotonSiguiente", new Vector2(280f, -130f), textoSiguiente, () => Ir(escenaSiguienteNivel));
+            bool haySiguiente = !string.IsNullOrEmpty(escenaSiguienteNivel);
+            if (haySiguiente)
+                Boton("BotonSiguiente", new Vector2(280f, -130f), textoSiguiente, () => Ir(escenaSiguienteNivel));
+            else
+                NuevoTexto("Continuara", raiz.transform, new Vector2(0f, -90f), new Vector2(1500f, 90f), 60f, FontStyles.Italic, fuente)
+                    .text = textoContinuara;
+            Boton("BotonMenu", haySiguiente ? new Vector2(-280f, -130f) : new Vector2(0f, -270f), textoMenu, () => Ir(escenaMenuPrincipal));
 
             StartCoroutine(Animar(0.8f, p => grupo.alpha = p));
         }

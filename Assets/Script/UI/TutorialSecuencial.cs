@@ -300,9 +300,37 @@ namespace Terror.UI
             // Es solo estética: si algo falla, el tutorial sigue igual.
             foreach (var t in panel.GetComponentsInChildren<TMPro.TMP_Text>(true))
             {
-                try { UIRuntime.Legible(t); }
+                try
+                {
+                    UIRuntime.Legible(t);
+                    // Los textos cortos (las teclas A y D) ya tienen su propio marco.
+                    if (t.text.Length > 3)
+                    {
+                        t.color = ArteUI.TextoClaro;
+                        FondoMensaje.Poner(t);
+                    }
+                }
                 catch (Exception e) { Debug.LogWarning($"No se pudo poner contorno a {t.name}: {e.Message}"); }
             }
+        }
+
+        /// <summary>
+        /// Sin tutorial (reintentar tras perder, o "Omitir intro y tutorial"): no sale
+        /// ningún mensaje, solo el objetivo fijo, y los fósforos quedan habilitados.
+        /// </summary>
+        public void Omitir()
+        {
+            foreach (var paso in pasos)
+            {
+                Apagar(paso.panel);
+                if (paso.resaltar != null) paso.resaltar.Desactivar();
+                if (paso.permanente) panelPermanente = paso.panel;
+            }
+            if (panelPermanente != null) panelPermanente.SetActive(true);
+            panelPendiente = null;
+            mensajeVisible = false;
+            terminado = true;
+            DesbloquearFosforos();
         }
 
         private void Esconder(GameObject panel, bool esconder)

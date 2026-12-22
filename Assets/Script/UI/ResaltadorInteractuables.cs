@@ -58,7 +58,10 @@ namespace Terror.UI
         {
             // Opciones → Accesibilidad → Resaltar objetos: 0 apagado, 1 normal, 2 alto contraste.
             int modo = Preferencias.ResaltadoObjetos;
-            RectTransform nuevo = modo == 0 ? null : Buscar();
+            // Con la vista bloqueada (la lata abriéndose) no hay nada que señalar: la
+            // etiqueta quedaba escrita encima del texto del chiste.
+            bool bloqueado = PanelInspeccion.Instance != null && PanelInspeccion.Instance.CierreBloqueado;
+            RectTransform nuevo = modo == 0 || bloqueado ? null : Buscar();
             if (nuevo != objetivo)
             {
                 objetivo = nuevo;
