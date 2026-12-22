@@ -125,7 +125,11 @@ public class SecuenciaAperturaLata : MonoBehaviour
         }
 
         if (textoChiste != null)
+        {
             textoChiste.SetActive(true);
+            var chiste = textoChiste.GetComponent<TMPro.TMP_Text>();
+            if (chiste != null) Terror.UI.FondoMensaje.Poner(chiste);
+        }
 
         if (!Mathf.Approximately(escalaAlAbrir, 1f))
         {

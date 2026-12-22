@@ -365,18 +365,21 @@ namespace Terror.UI
             if (luzPuerta != null) luzPuerta.gameObject.SetActive(false);
             zonaFosforos.gameObject.SetActive(false); // ya están en la mano
 
+            var tutorial = FindFirstObjectByType<TutorialSecuencial>();
+            if (tutorial != null) tutorial.Omitir();
+
             if (fosforosRecogibles != null) fosforosRecogibles.Recoger();
             FosforoManager.Instance?.HabilitarEncendido(true);
 
             ConstruirBotonVolverATutorial();
         }
 
-        // En el mismo lugar donde estaba "Omitir intro" en Historia. Solo se ve hasta que
+        // Abajo a la derecha: arriba pisaba la caja de fósforos. Solo se ve hasta que
         // se enciende el primer fósforo: después volver a empezar el cuarto perdería progreso.
         private void ConstruirBotonVolverATutorial()
         {
             Transform padre = contenedorUI != null ? contenedorUI : transform;
-            RectTransform rt = NuevoRect("BotonVolverATutorial", padre, new Vector2(610f, 480f), new Vector2(640f, 70f));
+            RectTransform rt = NuevoRect("BotonVolverATutorial", padre, new Vector2(610f, -490f), new Vector2(640f, 70f));
             botonVolverATutorial = rt.gameObject;
             botonVolverATutorial.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0f); // recibe el clic
             BotonPlano(botonVolverATutorial, VolverAVerTutorial);
