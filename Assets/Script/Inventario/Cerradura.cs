@@ -57,6 +57,8 @@ namespace Terror
         private bool abierta;
 
         public bool Abierta => abierta;
+        /// <summary>Alguien ya quiso abrirla sin tener con qué (lo usa el objetivo).</summary>
+        public bool SeIntento { get; private set; }
         public string IdRequerido => idRequerido;
 
         /// <summary>Conectar al clic del objeto.</summary>
@@ -87,6 +89,7 @@ namespace Terror
             }
             else
             {
+                SeIntento = true;
                 Decir(textoBloqueada);
                 Sonar(sonidoBloqueada);
                 if (vista != null) vista.Sacudir(3f);
