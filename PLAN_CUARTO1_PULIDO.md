@@ -69,6 +69,19 @@ _Acordado el 2026-11-17 entre David y Claude, a partir de la partida grabada ese
 | 2.6 | **La foto del piso se tiene que ver.** Hoy mide 75×31 y pasa desapercibida. | Alguien nuevo la encuentra sin ayuda |
 | 2.7 | **Ajustar el tiempo de cada fósforo.** Primero probar 30 s (2 min de luz en total). | Una primera partida dura cerca de 5 min y se puede ganar |
 
+> **Estado de la fase 2 (2026-12-21):** rama `feat/fase2-resto`, probada con capturas automáticas.
+> - 2.1: las 4 paredes se distinguen a oscuras.
+> - 2.2: la tele, las fotos, los cuadros, la cruz, la máquina de coser y las prendas y puertas del armario ya no responden. El susto de la tele queda sin disparador hasta la fase 4.
+> - 2.3: el borde solo sale si el objeto está alumbrado; la zona clicable del velador y del armario coincide con su borde; el cajón ya no se pinta de beige.
+> - 2.5: `ObjetivoProgresivo` (encuentra la caja → el cajón tiene llave → el neceser pide una clave → abre el cajón → abre la lata).
+> - 2.6: la foto del piso pasa de 75×31 a 120×50. Falta probarlo con alguien nuevo.
+> - 2.7: fósforo de 30 s. Falta medir una primera partida.
+>
+> **2.4, arte para decidir** (según quién subió cada imagen que usa la escena):
+> - *Viejo (julio), todavía se ve:* `ArmAbr` (armario abierto), `CANASTASin`/`CanastaCon` (canasta), `game_Botón_cuadrado_flecha` (botón «>») y `game_caja fósforos`.
+> - *Provisional (hecho por código):* foto del campo (frente, piso y reverso), cajón del armario abierto, interior y nota del velador, imágenes del tutorial, piezas del HUD y la estática y el reflejo de la tele.
+> - *Del equipo:* las 4 paredes, Luis, la agenda, la lata, la llave, la caja El Cuco y el velador.
+
 ## Fase 3: perder, ganar y guardar
 
 > **Estado (2026-12-07):** rama `feat/fase3-perder-ganar`. Compila con el csc de Unity (0 errores), **sin probar en Play**.
