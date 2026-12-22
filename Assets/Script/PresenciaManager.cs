@@ -49,6 +49,7 @@ public class PresenciaManager : MonoBehaviour
     private Coroutine coroutineRuidos;
     private float volumenObjetivoRespiracion;
     private bool pausadoPorTiempo;
+    private bool derrotaEnCurso;
 
     public int Nivel => nivel;
 
@@ -124,6 +125,8 @@ public class PresenciaManager : MonoBehaviour
             return;
         }
 
+        if (derrotaEnCurso) return; // ya hay silencio: que no vuelvan la respiración ni los ruidos
+
         IntensificarRespiracion();
         if (nivel == 2)
             coroutineRuidos = StartCoroutine(ReproducirRuidos());
@@ -146,9 +149,18 @@ public class PresenciaManager : MonoBehaviour
         }
     }
 
-    // Se apaga el último fósforo: todo se calla un instante (la Presencia ya está ahí) y se pierde.
+    /// <summary>
+    /// La Presencia encuentra a Luis: el mismo final que gastar el último fósforo.
+    /// Lo llama PeligroCuarzo cuando el cuarzo llega a rojo total.
+    /// </summary>
+    public void EncontrarALuis() => StartCoroutine(DerrotaTrasSilencio());
+
+    // Se apaga el último fósforo o el cuarzo se llena: todo se calla un instante
+    // (la Presencia ya está ahí) y se pierde.
     private IEnumerator DerrotaTrasSilencio()
     {
+        if (derrotaEnCurso) yield break;
+        derrotaEnCurso = true;
         Callar();
 
         if (segundosSilencioAntesDeDerrota > 0f)
