@@ -58,7 +58,7 @@ namespace Terror.UI
         [TextArea(3, 8)]
         [SerializeField] private string textoSegundaPagina =
             "El cuarzo que llevas contigo reacciona ante una presencia cercana.<size=40%>\n\n</size>" +
-            "Observa cómo cambia de color a rojo. Cuanto más rojo sea, más cerca estará el peligro.";
+            "Mientras tu fósforo está encendido, su barra se llena y se vuelve roja. Cuanto más llena, más cerca estará el peligro.";
         [Tooltip("cuarzoHUD_Tintable.png: el cuarzo en blanco y negro. La segunda página lo muestra gris (sin peligro) y rojo " +
                  "(peligro cerca), con los colores de CuarzoColor. Vacío = la segunda página va solo con texto.")]
         [SerializeField] private Sprite cuarzo;
@@ -67,7 +67,7 @@ namespace Terror.UI
         [Tooltip("Texto de la tercera página, solo texto. Vacío = la última página es la segunda.")]
         [TextArea(3, 8)]
         [SerializeField] private string textoTerceraPagina =
-            "Cuando el cuarzo esté de color rojo, apaga tu fósforo y permanece en la oscuridad hasta que el peligro se aleje. " +
+            "Para calmarlo, apaga tu fósforo y quédate en la oscuridad: la barra baja sola. " +
             "Si enciendes tres fósforos seguidos sin dejar que el cuarzo se calme, aquello que te busca te encontrará.";
         [Tooltip("Altura del texto de las páginas que no tienen imágenes (0 = centro de la hoja).")]
         [SerializeField] private float yTextoSinImagenes = -10f;
