@@ -338,8 +338,12 @@ namespace Terror.UI
                 else fuenteAudio.UnPause();
             }
 
+            // Con la tarjeta de un objeto abierta no se escribe encima de su texto, y lo que
+            // llegue mientras tanto espera en la fila.
+            bool tarjetaAbierta = TarjetaAbierta;
+
             // Terminó el mensaje de turno: pasa el siguiente de la fila.
-            if (!pausado && fila.Count > 0 && !hoverActivo && Time.unscaledTime >= visibleHasta)
+            if (!pausado && !tarjetaAbierta && fila.Count > 0 && !hoverActivo && Time.unscaledTime >= visibleHasta)
             {
                 Pendiente p = fila[0];
                 fila.RemoveAt(0);
@@ -347,7 +351,7 @@ namespace Terror.UI
                 hoverActivo = false;
             }
 
-            bool visible = !pausado && (hoverActivo || Time.unscaledTime < visibleHasta);
+            bool visible = !pausado && !tarjetaAbierta && (hoverActivo || Time.unscaledTime < visibleHasta);
             grupo.alpha = Mathf.MoveTowards(grupo.alpha, visible ? 1f : 0f, Time.unscaledDeltaTime / 0.2f);
         }
 
@@ -364,6 +368,9 @@ namespace Terror.UI
         private const int MaximoEnFila = 3;
 
         // Un mensaje con tiempo de otro dueño que todavía no se terminó de leer.
+        private static bool TarjetaAbierta =>
+            TarjetaLectura.Instance != null && TarjetaLectura.Instance.isActiveAndEnabled;
+
         private bool OcupadoPorOtro(Object quien) =>
             dueno != null && dueno != quien && Time.unscaledTime < visibleHasta - 0.4f;
 
@@ -374,7 +381,7 @@ namespace Terror.UI
 
             // Un mensaje con tiempo no corta a otro que se está leyendo: va a la fila.
             // El hover (el jugador señalando algo) sí entra enseguida.
-            if (segundosMinimos > 0f && OcupadoPorOtro(quien))
+            if (segundosMinimos > 0f && (OcupadoPorOtro(quien) || TarjetaAbierta))
             {
                 fila.RemoveAll(p => p.quien == quien); // de cada uno, solo el último
                 if (fila.Count >= MaximoEnFila) fila.RemoveAt(0);
@@ -410,6 +417,20 @@ namespace Terror.UI
             if (string.IsNullOrEmpty(mensaje)) return;
             Mostrar(quien, mensaje, fuente, Mathf.Clamp(mensaje.Length * 0.06f, 2.5f, 5f));
             SoltarHover(quien);
+        }
+
+        /// <summary>
+        /// Borra el mensaje que se está mostrando y los que esperaban en la fila. Lo usa la
+        /// tarjeta de un objeto, que escribe su propio texto en el mismo lugar.
+        /// </summary>
+        public void Callar()
+        {
+            fila.Clear();
+            dueno = null;
+            hoverActivo = false;
+            visibleHasta = 0f;
+            if (grupo != null) grupo.alpha = 0f;
+            if (fuenteAudio != null) fuenteAudio.Stop();
         }
 
         public void SoltarHover(Object quien)

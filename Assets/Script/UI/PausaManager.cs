@@ -114,8 +114,16 @@ namespace Terror
             EstaPausado = true;
             Time.timeScale = 0f;
 
-            if (panelPausa != null)
-                panelPausa.SetActive(true);
+            MostrarPanelPausa();
+        }
+
+        // La pausa va al frente de su canvas: si no, los mensajes del tutorial (que están
+        // después en la jerarquía) quedaban dibujados encima de los botones.
+        private void MostrarPanelPausa()
+        {
+            if (panelPausa == null) return;
+            panelPausa.transform.SetAsLastSibling();
+            panelPausa.SetActive(true);
         }
 
         /// <summary>Conectado al botón "Continuar" del panel de pausa.</summary>
@@ -167,8 +175,8 @@ namespace Terror
             // Al volver de las opciones reaparece la pausa (si se sigue en pausa).
             PanelOpciones.Abrir(() =>
             {
-                if (EstaPausado && panelPausa != null)
-                    panelPausa.SetActive(true);
+                if (EstaPausado)
+                    MostrarPanelPausa();
             });
         }
 
@@ -178,8 +186,7 @@ namespace Terror
             if (panelConfiguracion != null)
                 panelConfiguracion.SetActive(false);
             PanelOpciones.CerrarSiEstaAbierto();
-            if (panelPausa != null)
-                panelPausa.SetActive(true);
+            MostrarPanelPausa();
         }
 
         public void SubirVolumen() => CambiarVolumen(PasoVolumen);

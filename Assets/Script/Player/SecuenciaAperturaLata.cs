@@ -38,6 +38,8 @@ public class SecuenciaAperturaLata : MonoBehaviour
     [SerializeField] private bool ocultarAlGanar = true;
     [Tooltip("La lata se agranda a esta escala al abrirse, para verla en primer plano. 1 = no cambia.")]
     [SerializeField] private float escalaAlAbrir = 1f;
+    [Tooltip("Al agrandarse, la lata sube esto (en unidades de su padre) para quedar entera a la vista. 0 = no se mueve.")]
+    [SerializeField] private float subirAlAbrir = 0f;
     [Tooltip("Objeto que se guarda en el inventario al terminar (ej. llave_armario).")]
     [SerializeField] private string entregarAlTerminar;
     [SerializeField] private UnityEngine.Events.UnityEvent alTerminar;
@@ -166,13 +168,17 @@ public class SecuenciaAperturaLata : MonoBehaviour
     private IEnumerator Agrandar()
     {
         Vector3 desde = transform.localScale, hasta = desde * escalaAlAbrir;
+        Vector3 posDesde = transform.localPosition, posHasta = posicionOriginal + new Vector3(0f, subirAlAbrir, 0f);
         const float duracion = 0.35f;
         for (float t = 0f; t < duracion; t += Paso())
         {
-            transform.localScale = Vector3.Lerp(desde, hasta, Mathf.SmoothStep(0f, 1f, t / duracion));
+            float p = Mathf.SmoothStep(0f, 1f, t / duracion);
+            transform.localScale = Vector3.Lerp(desde, hasta, p);
+            transform.localPosition = Vector3.Lerp(posDesde, posHasta, p);
             yield return null;
         }
         transform.localScale = hasta;
+        transform.localPosition = posHasta;
     }
 
     private static void LiberarCierre()

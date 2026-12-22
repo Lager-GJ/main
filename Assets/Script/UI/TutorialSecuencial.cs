@@ -204,17 +204,25 @@ namespace Terror.UI
         {
             // Con una vista de cerca abierta (cajón, armario, inventario, tarjeta...) los
             // mensajes no se ven: no tienen que ver con lo que se está mirando.
-            bool tapado = HayPrimerPlanoAbierto();
+            // Con el menú de pausa abierto tampoco: se veían a través del velo, pisando
+            // los botones (video de David, 2026-12-21).
+            bool pausado = PauseManager.Instance != null && PauseManager.Instance.EstaPausado;
+            bool tapado = HayPrimerPlanoAbierto() || pausado;
             // El objetivo fijo también se aparta mientras hay otro mensaje del tutorial a
             // la vista: de a un mensaje por vez (2026-11-17).
             Esconder(panelPermanente, tapado || HayOtroMensaje());
-            Esconder(panelPendiente, tapado && !pendientePermitido);
+            Esconder(panelPendiente, tapado && (pausado || !pendientePermitido));
 
             if (terminado) return;
 
             // Con el menú de pausa abierto el tutorial espera: si no, pulsar A/D en la
             // pausa cerraba el paso de movimiento y ponía timeScale en 1 debajo del menú.
-            if (PauseManager.Instance != null && PauseManager.Instance.EstaPausado) return;
+            // Su mensaje se esconde y vuelve al reanudar (más abajo, con 'oculto').
+            if (pausado)
+            {
+                if (mensajeVisible) Esconder(pasos[indice].panel, true);
+                return;
+            }
 
             tiempoActivo += PasoDeTiempo();
             Paso paso = pasos[indice];
