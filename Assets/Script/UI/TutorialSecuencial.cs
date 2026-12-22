@@ -161,6 +161,9 @@ namespace Terror.UI
                     paso.panel.SetActive(false);
                 }
                 if (paso.resaltar != null) paso.resaltar.Desactivar();
+
+                // El objetivo fijo de la esquina cambia con el avance.
+                if (paso.permanente && paso.panel != null) paso.panel.AddComponent<ObjetivoProgresivo>();
             }
 
             if (bloquearFosforosHastaRecoger && FosforoManager.Instance != null)

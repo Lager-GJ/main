@@ -192,7 +192,7 @@ namespace Terror.UI
             // El raycast puede caer en un hijo (el texto de un botón): se sube un poco.
             Transform t = go.transform;
             for (int i = 0; i < 3 && t != null; i++, t = t.parent)
-                if (Tocable(t.gameObject)) return t as RectTransform;
+                if (Tocable(t.gameObject)) return Alumbrado(t as RectTransform) ? t as RectTransform : null;
             return null;
         }
 
@@ -204,10 +204,11 @@ namespace Terror.UI
             // fondo) dibujan su propio borde: ZonaCajon.
             var zona = g.GetComponent<ZonaCajon>();
             if (zona != null) return !zona.Invisible;
-            if (g.GetComponent<ObjetoInventario>() != null) return true;     // sin luz ni se ve
+            if (g.GetComponent<ObjetoInventario>() != null) return HayLuz;
             if (g.GetComponent<ObjetoNarrable>() != null) return HayLuz;
             if (g.GetComponent<ObjetoEnPrimerPlano>() != null) return HayLuz;
-            if (g.GetComponent<HotspotArmario>() != null) return HayLuz;
+            var hotspot = g.GetComponent<HotspotArmario>();
+            if (hotspot != null) return hotspot.enabled && HayLuz;
 
             var b = g.GetComponent<Button>();
             if (b == null || !b.IsInteractable()) return false;
@@ -222,6 +223,23 @@ namespace Terror.UI
                 if (b.onClick.GetPersistentTarget(i) is InicioCuarto ic && ic.SeAbreSinFosforo) return true;
             }
             return HayLuz;
+        }
+
+        // Con el fósforo encendido, un objeto lejos de Luis está a oscuras: el borde salía
+        // dibujado sobre negro (video del 21/12). En una vista de cerca todo está a la vista.
+        private static readonly Vector3[] esquinasLuz = new Vector3[4];
+        private static bool Alumbrado(RectTransform t)
+        {
+            var fm = FosforoManager.Instance;
+            if (t == null || fm == null || !fm.Encendido) return true;
+            var vista = PanelInspeccion.Instance;
+            if (vista != null && vista.EstaAbierto) return true;
+
+            t.GetWorldCorners(esquinasLuz);
+            Vector2 luz = fm.PosicionLuz;
+            var cerca = new Vector2(Mathf.Clamp(luz.x, esquinasLuz[0].x, esquinasLuz[2].x),
+                                    Mathf.Clamp(luz.y, esquinasLuz[0].y, esquinasLuz[2].y));
+            return Vector2.Distance(luz, cerca) <= fm.RadioLuz;
         }
 
         // ---------- El borde ----------

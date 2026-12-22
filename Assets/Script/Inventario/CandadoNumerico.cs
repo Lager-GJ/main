@@ -102,6 +102,9 @@ namespace Terror
         private bool llaveTomada;
         private ObjetoInventario objetoLlave;
 
+        /// <summary>Luis ya miró el candado (lo usa el objetivo).</summary>
+        public bool SeIntento { get; private set; }
+
         private bool Visible => panel != null && panel.activeSelf;
         private bool EnCuarto => contenedorMundo != null;
 
@@ -133,6 +136,8 @@ namespace Terror
             if (FosforoManager.Instance != null && !FosforoManager.Instance.PuedeInteractuar()) return;
             var pi = PanelInspeccion.Instance;
             if (pi == null || pi.CierreBloqueado || pi.HayCapaAbierta) return;
+
+            SeIntento = true;
 
             if (entregaDirecta)
             {

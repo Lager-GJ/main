@@ -80,6 +80,9 @@ public class FosforoManager : MonoBehaviour
     public int FosforosRestantes => fosforosRestantes;
     public int FosforosIniciales => fosforosIniciales;
     public float DuracionFosforo => duracionFosforo;
+    /// <summary>Dónde está la llama y hasta dónde alumbra ahora (se encoge al gastarse).</summary>
+    public Vector2 PosicionLuz => luzFosforo != null ? (Vector2)luzFosforo.transform.position : (Vector2)transform.position;
+    public float RadioLuz => luzFosforo != null ? luzFosforo.pointLightOuterRadius : float.MaxValue;
     public bool PausadoPorInspeccion => motivosPausa.Count > 0;
     public float TiempoRestante => encendido ? tiempoRestanteQuemado : 0f;
     public float ProgresoRestante => encendido ? Mathf.Clamp01(tiempoRestanteQuemado / duracionFosforo) : 0f;
