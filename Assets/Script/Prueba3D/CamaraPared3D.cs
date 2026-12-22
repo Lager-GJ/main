@@ -55,6 +55,12 @@ namespace Terror.Prueba3D
 
         public void Soltar() => Enfocada = false;
 
+        /// <summary>Sin barrido: la cámara queda ya donde le toca según Luis.</summary>
+        public void Saltar()
+        {
+            if (luis != null) x = Mathf.Clamp(luis.position.x * seguimiento, -corrimientoMaximo, corrimientoMaximo);
+        }
+
         private void LateUpdate()
         {
             float dt = Time.unscaledDeltaTime;

@@ -10,9 +10,17 @@ Cada pared es un escenario 3D simple (piso, pared, cajas para los muebles) con *
 
 ---
 
+## Estado al 2026-12-22 (rama `feat/3d-paredes`)
+
+- Una sola escena, `Assets/Scenes/Prueba3D_Cuarto.unity` (menú `Lumbre/Prueba 3D/Construir el cuarto`). Reemplaza a `Prueba3D_Pared4`.
+- **Paredes 1 y 4** hechas; faltan la 2 y la 3. Se pasa de una a otra caminando contra el borde con las teclas (`CambioPared3D`).
+- Cada pared tiene su archivo (`ConstruirPrueba3D.ParedN.cs`); lo común está en `ConstruirPrueba3D.cs`. Para sumar una pared: su archivo, y agregarla a la lista de `CambioDePared`.
+- Pared 1: veladores y cama con cuerpo, objetos de encima como recortes. La pared tapada se rellena por código (decidido por David).
+- El clic rodea los muebles por un pasillo delante.
+
 ## Cómo probar lo que hay
 
-1. Abrir `Assets/Scenes/Prueba3D_Pared4.unity` y dar **Play**. **Antes del Play la cámara se ve mal encuadrada**: la proyección especial se aplica solo en Play.
+1. Abrir `Assets/Scenes/Prueba3D_Cuarto.unity` y dar **Play**. **Antes del Play la cámara se ve mal encuadrada**: la proyección especial se aplica solo en Play.
 2. Controles:
    - **WASD** o flechas (mantener apretado), o **clic en el piso**: caminar.
    - **E** encender el fósforo, **Q** apagarlo.
