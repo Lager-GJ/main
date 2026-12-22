@@ -112,7 +112,11 @@ namespace Terror
             { Key.Numpad0, Key.Numpad1, Key.Numpad2, Key.Numpad3, Key.Numpad4, Key.Numpad5, Key.Numpad6, Key.Numpad7, Key.Numpad8, Key.Numpad9 };
 
         private void OnEnable() => FosforoManager.OnFosforoApagado += AlApagarse;
-        private void OnDisable() => FosforoManager.OnFosforoApagado -= AlApagarse;
+        private void OnDisable()
+        {
+            FosforoManager.OnFosforoApagado -= AlApagarse;
+            entregando = false; // si la entrega se cortó a mitad, no queda trabado
+        }
 
         // Igual que el armario: sin luz no se sigue mirando.
         private void AlApagarse()
@@ -132,6 +136,9 @@ namespace Terror
 
             if (entregaDirecta)
             {
+                // Mientras se entrega la llave (la vista se cierra y viene su tarjeta), un clic
+                // en el neceser no dice "ya está vacío": la llave todavía no se vio.
+                if (entregando) return;
                 if (abierto) { DecirAfuera(textoVacio); return; }
                 if (!TienePistas()) { DecirAfuera(textoFaltanPistas); return; }
             }
@@ -241,7 +248,16 @@ namespace Terror
         }
 
         // Sin joyero: el objeto se guarda solo, la vista se cierra y se muestra su tarjeta.
+        private bool entregando;
+
         private IEnumerator EntregarDirecto()
+        {
+            entregando = true;
+            try { yield return EntregarDirectoPasos(); }
+            finally { entregando = false; }
+        }
+
+        private IEnumerator EntregarDirectoPasos()
         {
             yield return EsperarSinPausa(1.2f);
             var inv = Inventario.Instance;
