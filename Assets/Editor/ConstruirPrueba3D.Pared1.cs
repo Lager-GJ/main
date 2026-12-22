@@ -82,13 +82,14 @@ public static partial class ConstruirPrueba3D
     }
 
     // Un mueble contra la pared: el frente recortado del dibujo, la tapa hasta el fondo y los costados.
-    private static void Mueble(Transform padre, Vector2[] frente, float z, Vector2[] bordeFrente, Vector2[] bordeFondo)
+    private static void Mueble(Transform padre, Vector2[] frente, float z, Vector2[] bordeFrente, Vector2[] bordeFondo, bool costados = true)
     {
         Recorte("Frente", padre, frente, z);
         Vector3 d = C.Punto(bordeFrente[0].x, bordeFrente[0].y, z), c = C.Punto(bordeFrente[1].x, bordeFrente[1].y, z);
         Vector3 a = new Vector3(C.Punto(bordeFondo[0].x, 0f, ZFondo).x, d.y, ZFondo);
         Vector3 b = new Vector3(C.Punto(bordeFondo[1].x, 0f, ZFondo).x, c.y, ZFondo);
         Rejilla("Tapa", padre, mDibujo, a, b, c, d, 8, 8);
+        if (!costados) return;
         Vector3 Piso(Vector3 p) => new Vector3(p.x, 0f, p.z);
         Rejilla("Costado_Izquierdo", padre, mDibujo, a, d, Piso(d), Piso(a), 8, 8, Oscuro);
         Rejilla("Costado_Derecho", padre, mDibujo, c, b, Piso(b), Piso(c), 8, 8, Oscuro);
