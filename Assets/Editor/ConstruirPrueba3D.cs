@@ -81,7 +81,9 @@ public static partial class ConstruirPrueba3D
         fuente = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Recursos/IMFellEnglish-Regular SDF.asset");
         var pared1 = Pared1();
         var pared2 = Pared2();
+        var pared3 = Pared3();
         var pared4 = Pared4(out var armario);
+        pared3.SetActive(false);
         pared2.SetActive(false);
         pared4.SetActive(false);
 
@@ -113,7 +115,7 @@ public static partial class ConstruirPrueba3D
         Poner(cambio, "camara", camara);
         var so = new SerializedObject(cambio);
         var lista = so.FindProperty("paredes"); // en el orden en que se recorren
-        var enOrden = new[] { pared1, pared2, pared4 };
+        var enOrden = new[] { pared1, pared2, pared3, pared4 };
         lista.arraySize = enOrden.Length;
         for (int i = 0; i < enOrden.Length; i++) lista.GetArrayElementAtIndex(i).objectReferenceValue = enOrden[i];
         so.ApplyModifiedPropertiesWithoutUndo();
