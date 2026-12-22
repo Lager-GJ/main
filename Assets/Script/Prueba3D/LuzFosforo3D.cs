@@ -12,14 +12,14 @@ namespace Terror.Prueba3D
     {
         [Tooltip("La punta del fósforo dibujado (AspectoLuis la mueve con cada cuadro).")]
         [SerializeField] private Transform punta;
-        [Tooltip("Desde la punta: hacia la cámara, para que Luis no tape la luz de todo el cuarto.")]
-        [SerializeField] private Vector3 desdeLaPunta = new Vector3(0f, 0.15f, -0.7f);
+        [Tooltip("Desde la punta: hacia la cámara y un poco arriba. Más cerca de Luis = su sombra y las de los objetos más grandes.")]
+        [SerializeField] private Vector3 desdeLaPunta = new Vector3(0f, 0.25f, -0.5f);
         [SerializeField] private float intensidad = 9f;
         [SerializeField] private Color color = new Color(1f, 0.72f, 0.42f);
         [SerializeField] private Color colorAlMorir = new Color(1f, 0.3f, 0.12f);
         [SerializeField, Range(0f, 0.5f)] private float temblorLuz = 0.12f;
         [Tooltip("Cuánto se mueve la llama (metros).")]
-        [SerializeField] private float temblorLugar = 0.025f;
+        [SerializeField] private float temblorLugar = 0.04f;
 
         private Light luz;
         private Vector3 lugar;

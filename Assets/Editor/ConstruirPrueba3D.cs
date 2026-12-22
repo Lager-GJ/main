@@ -3,7 +3,9 @@ using System.IO;
 using System.Linq;
 using Terror;
 using Terror.Prueba3D;
+using TMPro;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -95,6 +97,19 @@ public static class ConstruirPrueba3D
         Repisas();
         var raizObjetos = new GameObject("Objetos").transform;
         foreach (var s in Siluetas) Recorte(s.nombre, raizObjetos, s.p, s.z);
+        fuente = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Recursos/IMFellEnglish-Regular SDF.asset");
+        Obstaculos();
+
+        // Lo que se puede revisar (pedido de David, 2026-12-21): Luis camina hasta ahí y lo mira.
+        // Textos provisionales.
+        var armarioRevisable = Revisable(armario.gameObject, "Revisar el armario", new Vector2(1.05f, 5.15f), null);
+        UnityEventTools.AddPersistentListener(EventoDe(armarioRevisable), armario.Entrar);
+        Revisable(raizObjetos.Find("Espejo").gameObject, "Mirar el espejo", new Vector2(-0.15f, 5.65f),
+            new[] { "Casi no me veo... está todo muy oscuro.", "Por un momento me pareció que había alguien atrás." });
+        Revisable(raizObjetos.Find("Diploma").gameObject, "Mirar el diploma", new Vector2(-0.9f, 5.2f),
+            new[] { "Un diploma viejo. El nombre ya no se lee." });
+        Revisable(raizObjetos.Find("Frascos").gameObject, "Mirar los frascos", new Vector2(-1.3f, 5.2f),
+            new[] { "Frascos con hierbas secas. Huelen a la abuelita." });
 
         // Fósforos: el mismo FosforoManager, con fósforos de sobra para poder probar.
         var goFosforo = new GameObject("FosforoManager");
@@ -120,6 +135,10 @@ public static class ConstruirPrueba3D
         Luis(Del<AspectoLuis>(), Del<NinoController>(), camara, out Transform luis, out Transform punta);
         Poner(camara, "luis", luis);
         Poner(armario, "camara", camara);
+        var raton = goCam.AddComponent<RatonPrueba3D>();
+        Poner(raton, "luis", luis.GetComponent<MovimientoLuis3D>());
+        Poner(raton, "camara", camara);
+        Poner(raton, "fuente", fuente);
 
         var goLuz = new GameObject("LuzFosforo3D");
         goLuz.transform.position = new Vector3(0f, 1f, 4f);
@@ -400,6 +419,53 @@ public static class ConstruirPrueba3D
         Poner(plano, "dibujo", dibujo);
         Poner(plano, "sombra", sombra);
         Poner(plano, "camara", camara);
+
+        // Camina también hacia el fondo y hasta donde se hace clic (2026-12-21).
+        var mov = go.AddComponent<MovimientoLuis3D>();
+        Poner(mov, "nino", n);
+        Poner(mov, "camara", camara);
+    }
+
+    // ---------- Lo que se revisa y lo que cierra el paso ----------
+
+    private static TMP_FontAsset fuente;
+
+    private static Interactuable3D Revisable(GameObject go, string etiqueta, Vector2 llegada, string[] textos)
+    {
+        if (go.GetComponentInChildren<Collider>() == null)
+            go.AddComponent<MeshCollider>().sharedMesh = go.GetComponent<MeshFilter>().sharedMesh;
+        var it = go.AddComponent<Interactuable3D>();
+        Poner(it, "etiqueta", etiqueta);
+        Poner(it, "llegada", llegada);
+        Poner(it, "fuente", fuente);
+        if (textos != null) Poner(it, "textos", textos);
+        return it;
+    }
+
+    private static UnityEngine.Events.UnityEvent EventoDe(Interactuable3D it)
+    {
+        var campo = typeof(Interactuable3D).GetField("alRevisar", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        var ev = (UnityEngine.Events.UnityEvent)campo.GetValue(it);
+        if (ev == null) { ev = new UnityEngine.Events.UnityEvent(); campo.SetValue(it, ev); }
+        return ev;
+    }
+
+    // Cajas invisibles que Luis no puede atravesar (el armario ya tiene la suya). Van en
+    // Ignore Raycast: así no le quitan los clics a lo que está detrás.
+    private static void Obstaculos()
+    {
+        var raiz = new GameObject("Obstaculos").transform;
+        void Caja(string nombre, float x0, float x1, float z0, float z1)
+        {
+            var go = new GameObject(nombre) { layer = 2 };
+            go.transform.SetParent(raiz, false);
+            var col = go.AddComponent<BoxCollider>();
+            col.center = new Vector3((x0 + x1) * 0.5f, 1f, (z0 + z1) * 0.5f);
+            col.size = new Vector3(x1 - x0, 2f, z1 - z0);
+        }
+        // Las repisas están a la altura de la cabeza de Luis: no se mete debajo.
+        Vector3 a = C.Punto(Rep(71f, 0f)[0].x, 300f, ZRepisa2), b = C.Punto(Rep(899f, 0f)[0].x, 300f, ZRepisa2);
+        Caja("Bajo_Repisas", a.x - 0.05f, b.x + 0.05f, ZRepisa2, C.Fondo);
     }
 
     // ---------- Mallas ----------
@@ -623,6 +689,12 @@ public static class ConstruirPrueba3D
             case float f: p.floatValue = f; break;
             case int i: p.intValue = i; break;
             case Vector3 v: p.vector3Value = v; break;
+            case Vector2 v2: p.vector2Value = v2; break;
+            case string s: p.stringValue = s; break;
+            case string[] lista:
+                p.arraySize = lista.Length;
+                for (int k = 0; k < lista.Length; k++) p.GetArrayElementAtIndex(k).stringValue = lista[k];
+                break;
             default: p.objectReferenceValue = valor as Object; break;
         }
         so.ApplyModifiedPropertiesWithoutUndo();

@@ -283,7 +283,8 @@ namespace Terror.UI
 
         // Un borde que brilla: línea clara al medio del margen y un halo que se apaga hacia
         // los dos lados. Con 9-slice, así sirve para cualquier tamaño.
-        private static Sprite CrearSprite()
+        /// <summary>El marco con halo (9-slice). También lo usa la prueba 3D.</summary>
+        public static Sprite CrearSprite()
         {
             var tex = new Texture2D(TamSprite, TamSprite, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
             float linea = BordeSprite * 0.5f;

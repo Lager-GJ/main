@@ -41,7 +41,7 @@ namespace Terror.Prueba3D
             estilo ??= new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.height / 45) };
             GUI.Label(new Rect(16f, 12f, Screen.width - 32f, Screen.height * 0.2f),
                 $"{fps:0} fps (peor cuadro {peorMostrado * 1000f:0} ms)   Sombras: {Nombres[modo]} [H]\n" +
-                "A/D caminar   E encender   Q apagar   Clic en el armario, puertas y cajones   Esc volver", estilo);
+                "WASD o clic en el piso: caminar   E encender   Q apagar   Mouse sobre un objeto cercano + clic: revisarlo   Esc volver", estilo);
         }
     }
 }

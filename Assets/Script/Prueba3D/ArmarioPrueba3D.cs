@@ -4,8 +4,9 @@ using UnityEngine.InputSystem;
 namespace Terror.Prueba3D
 {
     /// <summary>
-    /// PRUEBA 3D (2026-12-21). Clic en el armario con un fósforo encendido: la cámara se acerca.
-    /// Ya cerca, clic en una puerta o un cajón los abre o los cierra; clic afuera o Escape vuelve.
+    /// PRUEBA 3D (2026-12-21). Luis llega al armario y lo revisa (Interactuable3D llama a Entrar):
+    /// la cámara se acerca. Ya cerca, clic en una puerta o un cajón los abre o los cierra; clic
+    /// afuera o Escape vuelve.
     /// Como en el juego, mirar de cerca pausa el fósforo y Luis no camina.
     /// </summary>
     public class ArmarioPrueba3D : MonoBehaviour
@@ -17,19 +18,14 @@ namespace Terror.Prueba3D
 
         private void Update()
         {
-            var fm = FosforoManager.Instance;
             var raton = Mouse.current;
             var teclado = Keyboard.current;
-            if (camara.Enfocada && teclado != null && teclado.escapeKey.wasPressedThisFrame) { Salir(); return; }
+            if (!camara.Enfocada) return; // de lejos, el clic lo maneja RatonPrueba3D
+            if (teclado != null && teclado.escapeKey.wasPressedThisFrame) { Salir(); return; }
             if (raton == null || !raton.leftButton.wasPressedThisFrame) return;
 
             Ray rayo = camara.GetComponent<Camera>().ScreenPointToRay(raton.position.ReadValue());
             bool toca = Physics.Raycast(rayo, out RaycastHit golpe, 20f) && golpe.transform.IsChildOf(transform);
-            if (!camara.Enfocada)
-            {
-                if (toca && fm != null && fm.PuedeInteractuar()) Entrar();
-                return;
-            }
             if (!toca) { Salir(); return; }
             var pieza = golpe.transform.GetComponentInParent<PiezaQueAbre3D>();
             if (pieza != null) pieza.Abierta = !pieza.Abierta;
