@@ -87,13 +87,6 @@ public static partial class ConstruirPrueba3D
         pared2.SetActive(false);
         pared4.SetActive(false);
 
-        // Fósforos: el mismo FosforoManager, con fósforos de sobra para poder probar.
-        var goFosforo = new GameObject("FosforoManager");
-        var fm = goFosforo.AddComponent<FosforoManager>();
-        EditorUtility.CopySerialized(Del<FosforoManager>(), fm);
-        Poner(fm, "luzFosforo", null);
-        Poner(fm, "fosforosIniciales", 99);
-
         // Cámara.
         var goCam = new GameObject("Main Camera") { tag = "MainCamera" };
         var cam = goCam.AddComponent<Camera>();
@@ -143,6 +136,7 @@ public static partial class ConstruirPrueba3D
         AssetDatabase.CreateAsset(mallas[0], rutaMallas);
         foreach (var m in mallas.Skip(1)) AssetDatabase.AddObjectToAsset(m, rutaMallas);
 
+        TraerPartida(juego, escena);
         EditorSceneManager.CloseScene(juego, true);
         EditorSceneManager.SaveScene(escena, Escena);
         AssetDatabase.SaveAssets();

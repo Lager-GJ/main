@@ -21,6 +21,14 @@ Cada pared es un escenario 3D simple (piso, pared, cajas para los muebles) con *
 - Pared 3: máquina de coser y silla armadas con varios recortes (se ve a través); el mueble de la tele es una caja.
 - Falta: jugarlo a mano en el editor, medir fps en WebGL y conectar la lógica del juego (nada está conectado todavía).
 
+## Fase 2 del plan del cuarto 1 (2026-12-23)
+
+- La escena trae de `JUEGO` los fósforos (4), la Presencia, el cuarzo, el inventario, la pausa, el tutorial, el sonido y la derrota (`ConstruirPrueba3D.Juego.cs`). **Cambiar eso en `JUEGO` y volver a construir.**
+- `PartidaPrueba3D`: por ahora Luis empieza con la caja en la mano (el cajón del velador es de la fase 3).
+- La escena está en Build Settings, para que «Intentar de nuevo» y «Reiniciar» funcionen.
+- **F3** muestra los cuadros por segundo.
+- Sin hacer: ganar (fase 3), collar y Cuco (fase 4); sin el collar el cuarzo se ve desde el principio.
+
 ## Cómo probar lo que hay
 
 1. Abrir `Assets/Scenes/Prueba3D_Cuarto.unity` y dar **Play**. **Antes del Play la cámara se ve mal encuadrada**: la proyección especial se aplica solo en Play.

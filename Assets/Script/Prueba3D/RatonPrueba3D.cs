@@ -38,7 +38,7 @@ namespace Terror.Prueba3D
         private void Update()
         {
             var raton = Mouse.current;
-            if (raton == null || Time.timeScale == 0f || (camara != null && camara.Enfocada))
+            if (raton == null || PartidaPrueba3D.Ocupado || PartidaPrueba3D.SobreLaInterfaz || (camara != null && camara.Enfocada))
             {
                 Marcar(null);
                 return;

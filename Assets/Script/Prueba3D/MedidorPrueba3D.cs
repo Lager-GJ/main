@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace Terror.Prueba3D
 {
-    /// <summary>PRUEBA 3D (2026-12-21). Cuadros por segundo en pantalla y tecla H para comparar sombras.</summary>
+    /// <summary>PRUEBA 3D (2026-12-21). F3 muestra los cuadros por segundo; la tecla H para comparar sombras.</summary>
     public class MedidorPrueba3D : MonoBehaviour
     {
         [SerializeField] private Light luz;
@@ -15,6 +15,7 @@ namespace Terror.Prueba3D
         private int cuadros;
         private float fps;
         private GUIStyle estilo;
+        private bool visible; // F3
 
         /// <summary>Promedio del último segundo.</summary>
         public float Fps => fps;
@@ -28,6 +29,7 @@ namespace Terror.Prueba3D
         private void Update()
         {
             if (Keyboard.current != null && Keyboard.current.hKey.wasPressedThisFrame) PonerModo(modo + 1);
+            if (Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame) visible = !visible;
             float dt = Time.unscaledDeltaTime;
             cuadros++; reloj += dt; peor = Mathf.Max(peor, dt);
             if (reloj < 1f) return;
@@ -38,6 +40,7 @@ namespace Terror.Prueba3D
 
         private void OnGUI()
         {
+            if (!visible) return;
             estilo ??= new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.height / 45) };
             GUI.Label(new Rect(16f, 12f, Screen.width - 32f, Screen.height * 0.2f),
                 $"{fps:0} fps (peor cuadro {peorMostrado * 1000f:0} ms)   Sombras: {Nombres[modo]} [H]\n" +

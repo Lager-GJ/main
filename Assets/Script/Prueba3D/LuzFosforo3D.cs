@@ -42,7 +42,8 @@ namespace Terror.Prueba3D
             float suave = Preferencias.ReducirDestellos ? 0.25f : 1f;
             Vector3 ruido = new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f, 0f);
             transform.position = lugar + ruido * (2f * temblorLugar * suave);
-            luz.intensity = intensidad * fuerza * (1f - temblorLuz * suave * Mathf.PerlinNoise(t, 9.1f));
+            float presencia = fm.FuerzaParpadeo * Mathf.PerlinNoise(Time.time * 12f, 0.37f); // como en el 2D
+            luz.intensity = intensidad * fuerza * (1f - temblorLuz * suave * Mathf.PerlinNoise(t, 9.1f)) * (1f - presencia);
             luz.color = Color.Lerp(color, colorAlMorir, fm.RojezLlama);
         }
     }

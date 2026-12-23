@@ -26,7 +26,7 @@ namespace Terror.Prueba3D
 
         private void Update()
         {
-            if (Cambiando || paredes.Length < 2 || Time.timeScale == 0f || camara.Enfocada) return;
+            if (Cambiando || paredes.Length < 2 || camara.Enfocada || PartidaPrueba3D.Ocupado) return;
             float x = luis.Posicion.x;
             if (x <= luis.LimitesX.x + 0.02f && Controles.Mantenida(Accion.Izquierda)) StartCoroutine(Cambiar(-1));
             else if (x >= luis.LimitesX.y - 0.02f && Controles.Mantenida(Accion.Derecha)) StartCoroutine(Cambiar(1));

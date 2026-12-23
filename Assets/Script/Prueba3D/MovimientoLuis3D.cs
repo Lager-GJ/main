@@ -100,7 +100,7 @@ namespace Terror.Prueba3D
         private void Update()
         {
             var fm = FosforoManager.Instance;
-            bool quieto = Time.timeScale == 0f || (fm != null && fm.PausadoPorInspeccion) || (camara != null && camara.Enfocada);
+            bool quieto = (PartidaPrueba3D.Ocupado && (camara == null || !camara.Enfocada)) || (fm != null && fm.PausadoPorInspeccion) || (camara != null && camara.Enfocada);
             if (quieto)
             {
                 Detener();

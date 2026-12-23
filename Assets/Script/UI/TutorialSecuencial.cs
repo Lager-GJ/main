@@ -318,6 +318,12 @@ namespace Terror.UI
         }
 
         /// <summary>
+        /// Para un arranque sin el cajón del inicio (la escena 3D, por ahora): los pasos que
+        /// esperaban a que se cerrara ese primer plano no quedan trabados.
+        /// </summary>
+        public void SinPrimerPlanoInicial() => primerPlanoYaCerrado = true;
+
+        /// <summary>
         /// Sin tutorial (reintentar tras perder, o "Omitir intro y tutorial"): no sale
         /// ningún mensaje, solo el objetivo fijo, y los fósforos quedan habilitados.
         /// </summary>

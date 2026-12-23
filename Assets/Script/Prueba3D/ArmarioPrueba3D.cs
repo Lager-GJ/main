@@ -10,7 +10,7 @@ namespace Terror.Prueba3D
     /// afuera o Escape vuelve (y se cierra todo).
     /// Como en el juego, mirar de cerca pausa el fósforo y Luis no camina.
     /// </summary>
-    public class ArmarioPrueba3D : MonoBehaviour
+    public class ArmarioPrueba3D : MonoBehaviour, ICapaEscape
     {
         [SerializeField] private CamaraPared3D camara;
         [SerializeField] private Vector2 pixelDelFoco = new Vector2(725f, 290f);
@@ -21,9 +21,10 @@ namespace Terror.Prueba3D
         {
             var raton = Mouse.current;
             var teclado = Keyboard.current;
-            if (!camara.Enfocada) return; // de lejos, el clic lo maneja RatonPrueba3D
-            if (teclado != null && teclado.escapeKey.wasPressedThisFrame) { Salir(); return; }
-            if (raton == null || !raton.leftButton.wasPressedThisFrame) return;
+            if (!camara.Enfocada || Time.timeScale == 0f) return; // de lejos, el clic lo maneja RatonPrueba3D
+            // Con la partida, Escape lo reparte PanelInspeccion (así no abre la pausa encima).
+            if (PanelInspeccion.Instance == null && teclado != null && teclado.escapeKey.wasPressedThisFrame) { Salir(); return; }
+            if (raton == null || !raton.leftButton.wasPressedThisFrame || PartidaPrueba3D.SobreLaInterfaz) return;
 
             Ray rayo = camara.GetComponent<Camera>().ScreenPointToRay(raton.position.ReadValue());
             bool toca = Physics.Raycast(rayo, out RaycastHit golpe, 20f) && golpe.transform.IsChildOf(transform);
@@ -32,8 +33,13 @@ namespace Terror.Prueba3D
             if (pieza != null) pieza.Abierta = !pieza.Abierta;
         }
 
+        public bool CapaAbierta => camara != null && camara.Enfocada;
+
+        public void CerrarCapa() => Salir();
+
         public void Entrar()
         {
+            PanelInspeccion.Instance?.AbrirCapa(this);
             FosforoManager.Instance?.PausarQuemado(this);
             camara.Enfocar(pixelDelFoco, zoom, corrimiento);
             var raton = camara.GetComponent<RatonPrueba3D>();
@@ -43,6 +49,8 @@ namespace Terror.Prueba3D
 
         public void Salir()
         {
+            PanelInspeccion.Instance?.QuitarCapa(this);
+            PanelInspeccion.Instance?.MarcarCierre();
             // Todo se cierra al volver: un cajón salido encerraba a Luis (video del 22/12).
             foreach (var pieza in GetComponentsInChildren<PiezaQueAbre3D>()) pieza.Abierta = false;
             CartelNarrativa.Instancia.Callar();
