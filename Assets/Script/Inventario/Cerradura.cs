@@ -122,7 +122,7 @@ namespace Terror
             if (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState != GameState.Juego) return false;
             if (PauseManager.Instance != null && PauseManager.Instance.EstaPausado) return false;
             var panel = PanelInspeccion.Instance;
-            if (panel != null && (panel.CierreBloqueado || panel.HayCapaAbierta)) return false;
+            if (panel != null && (panel.CierreBloqueado || panel.HayCapaSobreLaVista)) return false;
             if (requiereFosforo && FosforoManager.Instance != null && !FosforoManager.Instance.PuedeInteractuar()) return false;
             return true;
         }

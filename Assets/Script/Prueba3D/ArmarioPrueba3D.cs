@@ -10,7 +10,7 @@ namespace Terror.Prueba3D
     /// afuera o Escape vuelve (y se cierra todo).
     /// Como en el juego, mirar de cerca pausa el fósforo y Luis no camina.
     /// </summary>
-    public class ArmarioPrueba3D : MonoBehaviour, ICapaEscape
+    public class ArmarioPrueba3D : MonoBehaviour, ICapaDeVista
     {
         [SerializeField] private CamaraPared3D camara;
         [SerializeField] private Vector2 pixelDelFoco = new Vector2(725f, 290f);
@@ -29,13 +29,23 @@ namespace Terror.Prueba3D
             Ray rayo = camara.GetComponent<Camera>().ScreenPointToRay(raton.position.ReadValue());
             bool toca = Physics.Raycast(rayo, out RaycastHit golpe, 20f) && golpe.transform.IsChildOf(transform);
             if (!toca) { Salir(); return; }
+            var lata = golpe.transform.GetComponentInParent<LataPrueba3D>();
+            if (lata != null) { lata.Abrir(this); return; }
             var pieza = golpe.transform.GetComponentInParent<PiezaQueAbre3D>();
-            if (pieza != null) pieza.Abierta = !pieza.Abierta;
+            if (pieza != null) Tocar(pieza);
         }
 
         public bool CapaAbierta => camara != null && camara.Enfocada;
 
         public void CerrarCapa() => Salir();
+
+        /// <summary>Clic en una puerta o un cajón. Con cerradura puesta, primero hay que abrirla.</summary>
+        public void Tocar(PiezaQueAbre3D pieza)
+        {
+            var cerradura = pieza.Cerradura;
+            if (cerradura != null && !cerradura.Abierta) cerradura.Intentar();
+            else pieza.Abierta = !pieza.Abierta;
+        }
 
         public void Entrar()
         {

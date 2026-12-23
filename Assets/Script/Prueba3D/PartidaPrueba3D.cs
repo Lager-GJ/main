@@ -5,8 +5,7 @@ using UnityEngine.EventSystems;
 namespace Terror.Prueba3D
 {
     /// <summary>
-    /// El arranque de la partida en 3D y cuándo el cuarto no atiende. Por ahora (fase 2) Luis
-    /// empieza con la caja de fósforos en la mano; el cajón del velador llega en la fase 3.
+    /// El arranque de la partida en 3D y cuándo el cuarto no atiende.
     /// </summary>
     public class PartidaPrueba3D : MonoBehaviour
     {
@@ -27,16 +26,29 @@ namespace Terror.Prueba3D
         /// <summary>El mouse está sobre un botón o una tarjeta de la interfaz.</summary>
         public static bool SobreLaInterfaz => EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
+        private TutorialSecuencial tutorial;
+
+        /// <summary>Se reintenta: se empieza con la caja en la mano, sin cajón ni tutorial.</summary>
+        public bool YaTieneFosforos { get; private set; }
+
         private System.Collections.IEnumerator Start()
         {
             yield return null; // que el tutorial y los fósforos terminen su Start
 
-            var tutorial = FindFirstObjectByType<TutorialSecuencial>();
-            if (InicioCuarto.OmitirTutorial) // "Intentar de nuevo"
+            tutorial = FindFirstObjectByType<TutorialSecuencial>();
+            if (!InicioCuarto.OmitirTutorial)
             {
-                InicioCuarto.OmitirTutorial = false;
-                if (tutorial != null) tutorial.Omitir();
+                FosforoManager.Instance?.HabilitarEncendido(false);
+                yield break; // los entrega el velador
             }
+            InicioCuarto.OmitirTutorial = false;
+            YaTieneFosforos = true;
+            if (tutorial != null) tutorial.Omitir();
+            EntregarFosforos();
+        }
+
+        public void EntregarFosforos()
+        {
             if (fosforos != null) fosforos.Recoger();
             if (tutorial != null) tutorial.SinPrimerPlanoInicial(); // después: recoger lo reinicia
             FosforoManager.Instance?.HabilitarEncendido(true);

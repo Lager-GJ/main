@@ -159,3 +159,21 @@ Es el trabajo grande y se planea aparte cuando el paso 1 convenza. En `JUEGO` to
   Para correrlas con Unity cerrado en un clon aparte, se copia `Library` del repo real con `cp -cR` y **se borra `Library/ilpp.pid` en la copia**. Si no, el Unity en batch mata el proceso de compilación del Unity abierto de David.
 - La build WebGL tarda unos 4 minutos y pesa 72 MB sin comprimir.
 - Para la UI encima del 3D, las fotos en batch salen sin los canvas en Overlay. Para verlos hay que probar en la web o en el Editor.
+
+## Fase 3 — la cadena del acertijo (2026-12-23)
+
+Se puede ganar en `Prueba3D_Cuarto`:
+
+1. Pared 1: cajón del velador abierto y luz de la puerta; al revisarlo Luis toma la caja, portazo.
+   Volver a revisarlo lee la nota de la abuelita.
+2. Pared 3: foto del campo en el piso y agenda sobre la mesa de coser.
+3. Pared 2: neceser (cuadros del frente del tocador). Sin las dos pistas, "No sé la clave…"; con
+   ellas, candado 1987 y sale la llave del armario.
+4. Pared 4: el cajón de arriba del armario tiene la cerradura; adentro, la lata. Ganar.
+
+Reutiliza `CandadoNumerico`, `Cerradura`, `SecuenciaAperturaLata` y `PantallaFinNivel` del 2D
+(`ConstruirPrueba3D.Acertijo.cs`). Nuevo en `Script/Prueba3D`: `VeladorPrueba3D`, `TomarPrueba3D`,
+`LataPrueba3D`. "Intentar de nuevo" empieza con la caja en la mano.
+
+Falta: el collar (fase 4), la tarjeta de la nota con su dibujo (hoy es texto), mirar la foto y la
+agenda de cerca al levantarlas (se ven desde la bolsa), jugarlo con ratón y teclado y con sonido.

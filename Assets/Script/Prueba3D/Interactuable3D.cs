@@ -27,6 +27,9 @@ namespace Terror.Prueba3D
         [Tooltip("Color del objeto marcado (se multiplica por el dibujo).")]
         [SerializeField] private Color colorMarcado = new Color(1.55f, 1.4f, 1.12f, 1f);
 
+        [Tooltip("Se puede tocar sin fósforo (el velador antes de tener la caja).")]
+        [SerializeField] private bool sinLuz;
+
         private static readonly int Tinte = Shader.PropertyToID("_BaseColor");
         private Renderer[] renderers;
         private Color[] tintes; // el color propio de cada material (la madera lisa del armario es oscura)
@@ -36,6 +39,7 @@ namespace Terror.Prueba3D
         private int siguienteTexto;
 
         public string Etiqueta => etiqueta;
+        public bool SinLuz { get => sinLuz; set => sinLuz = value; }
 
         /// <summary>La caja que ocupa el objeto en el mundo (para enmarcarlo en pantalla).</summary>
         public Bounds Limites
@@ -64,7 +68,7 @@ namespace Terror.Prueba3D
         public bool SePuedeMarcar(MovimientoLuis3D luis)
         {
             var fm = FosforoManager.Instance;
-            if (fm != null && !fm.PuedeInteractuar()) return false; // a oscuras no se ve nada
+            if (!sinLuz && fm != null && !fm.PuedeInteractuar()) return false; // a oscuras no se ve nada
             return luis != null && Vector2.Distance(luis.Posicion, llegada) <= distanciaParaMarcar;
         }
 

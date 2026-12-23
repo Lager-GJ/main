@@ -30,6 +30,10 @@ public static partial class ConstruirPrueba3D
     private static Vector2 Oscuro; // un punto de madera oscura del dibujo, para los lados que no se dibujaron
 
     private static Material mDibujo, mLimpio;
+    private static readonly Dictionary<int, (Material, Vector2)> dibujos = new Dictionary<int, (Material, Vector2)>();
+
+    // Para sumarle piezas a una pared que ya se armó: cada una tiene su dibujo.
+    private static void VolverA(int pared) => (mDibujo, Oscuro) = dibujos[pared];
     private static readonly List<Object> mallas = new List<Object>();
 
     // ---------- Siluetas (píxeles del dibujo) ----------
@@ -53,6 +57,7 @@ public static partial class ConstruirPrueba3D
         mDibujo = MaterialSimple($"Pared{n}_Dibujo", AssetDatabase.LoadAssetAtPath<Texture2D>(dibujo), Color.white);
         mLimpio = MaterialSimple($"Pared{n}_Limpia", AssetDatabase.LoadAssetAtPath<Texture2D>(limpio), Color.white);
         Oscuro = oscuro;
+        dibujos[n] = (mDibujo, Oscuro);
         var pared = new GameObject("Pared" + n);
         Cuarto(pared.transform);
         return pared;
@@ -137,6 +142,7 @@ public static partial class ConstruirPrueba3D
         foreach (var m in mallas.Skip(1)) AssetDatabase.AddObjectToAsset(m, rutaMallas);
 
         TraerPartida(juego, escena);
+        Acertijo(pared1, pared2, pared3, armario);
         EditorSceneManager.CloseScene(juego, true);
         EditorSceneManager.SaveScene(escena, Escena);
         AssetDatabase.SaveAssets();

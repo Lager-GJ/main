@@ -14,6 +14,11 @@ namespace Terror.Prueba3D
 
         public bool Abierta { get; set; }
 
+        /// <summary>Con cerradura, el primer clic la prueba (ArmarioPrueba3D).</summary>
+        public Cerradura Cerradura => GetComponent<Cerradura>();
+
+        public void Abrir() => Abierta = true;
+
         private void Awake() => lugar = transform.localPosition;
 
         private void Update()

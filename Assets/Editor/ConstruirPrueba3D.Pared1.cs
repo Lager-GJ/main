@@ -70,8 +70,7 @@ public static partial class ConstruirPrueba3D
         Obstaculo(t, "Cama", X(750f, ZCama), X(1125f, ZCama), ZCama, C.Fondo);
 
         // Lo que se puede revisar. Textos provisionales.
-        Revisable(veladorIzq.gameObject, "Revisar el velador", new Vector2(-0.15f, 5.2f),
-            new[] { "Aquí guarda la abuelita sus cosas... y los fósforos." });
+        Revisable(veladorIzq.gameObject, "Revisar el velador", new Vector2(-0.15f, 5.2f), null); // lo completa Acertijo
         Revisable(objetos.Find("Virgen").gameObject, "Mirar la virgen", new Vector2(1.75f, 5.2f),
             new[] { "La abuelita le reza todas las noches." });
         Revisable(cama.gameObject, "Mirar la cama", new Vector2(0.7f, 4.6f),

@@ -15,7 +15,7 @@ public static partial class ConstruirPrueba3D
     private static readonly string[] DelJuego =
     {
         "GameGanarPerderManager", "FosforoManager", "GestorDeAudio", "ControladorGeneral", "EventSystem",
-        "Inventario", "PauseManager", "ManagerDerrota", "GameManager", "Mesita",
+        "Inventario", "PauseManager", "ManagerDerrota", "ManagerDeVictoria", "GameManager", "Mesita",
     };
 
     // Cosas del cuarto 2D que viven dentro de la interfaz.
@@ -30,6 +30,7 @@ public static partial class ConstruirPrueba3D
         GameObject Raiz(string nombre) => raices.First(g => g.name == nombre);
 
         var interfaz = Raiz("ControladorGeneral");
+        SacarAcertijo(juego, destino, interfaz); // antes de descartar lo del 2D
         foreach (Transform hijo in interfaz.transform.Cast<Transform>().ToList())
             if (SoloDel2D.Contains(hijo.name)) Object.DestroyImmediate(hijo.gameObject);
         interfaz.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay; // su cámara era la del 2D
@@ -43,7 +44,8 @@ public static partial class ConstruirPrueba3D
         foreach (var tipo in new[] { typeof(Terror.UI.ResaltadoParpadeo), typeof(ClicEnObjeto), typeof(SpriteRenderer), typeof(Collider2D) })
             foreach (var c in mesita.GetComponents(tipo)) Object.DestroyImmediate(c);
 
-        Poner(new GameObject("Partida").AddComponent<PartidaPrueba3D>(), "fosforos", mesita.GetComponent<ObjetoRecogible>());
+        partida = new GameObject("Partida").AddComponent<PartidaPrueba3D>();
+        Poner(partida, "fosforos", mesita.GetComponent<ObjetoRecogible>());
 
         // "Intentar de nuevo" recarga la escena por su número: tiene que estar en la lista.
         var escenas = EditorBuildSettings.scenes.ToList();
