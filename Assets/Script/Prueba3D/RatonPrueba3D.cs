@@ -24,10 +24,10 @@ namespace Terror.Prueba3D
         private Camera cam;
         private Interactuable3D marcado;
         private TextMeshProUGUI etiqueta;
-        private Image marco;
         private Canvas lienzo;
-        private static readonly Color ColorMarco = new Color(1f, 0.83f, 0.52f, 1f); // el del juego 2D
-        private const float Margen = 14f;
+        private const float Separacion = 30f;
+
+        public TMP_FontAsset Fuente => fuente;
 
         private void Awake()
         {
@@ -52,7 +52,9 @@ namespace Terror.Prueba3D
 
             bool sePuede = bajo != null && bajo.SePuedeMarcar(luis);
             Marcar(sePuede ? bajo : null);
-            if (sePuede) Enmarcar(bajo);
+            if (sePuede) Rotular(bajo);
+            // Mientras Luis habla, el nombre no se escribe encima de la frase.
+            etiqueta.enabled = marcado != null && !CartelNarrativa.Instancia.Hablando;
 
             if (!raton.leftButton.wasPressedThisFrame) return;
             if (bajo != null)
@@ -75,11 +77,11 @@ namespace Terror.Prueba3D
             marcado = nuevo;
             if (marcado != null) marcado.Marcar(true);
             etiqueta.text = marcado != null ? marcado.Etiqueta : "";
-            etiqueta.enabled = marco.enabled = marcado != null;
+            etiqueta.enabled = marcado != null;
         }
 
-        // Como en el 2D: un marco amarillo alrededor del objeto y su nombre debajo.
-        private void Enmarcar(Interactuable3D objeto)
+        // El objeto ya se ilumina solo; debajo va su nombre.
+        private void Rotular(Interactuable3D objeto)
         {
             Bounds b = objeto.Limites;
             Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = new Vector2(float.MinValue, float.MinValue);
@@ -94,11 +96,7 @@ namespace Terror.Prueba3D
             min = Vector2.Max(min, vista.min);
             max = Vector2.Min(max, vista.max);
             float k = lienzo.scaleFactor;
-            marco.rectTransform.position = (min + max) * 0.5f;
-            marco.rectTransform.sizeDelta = (max - min) / k + Vector2.one * (2f * Margen);
-            float titila = 0.85f + 0.15f * Mathf.Sin(Time.unscaledTime * 6f);
-            marco.color = new Color(ColorMarco.r, ColorMarco.g, ColorMarco.b, titila);
-            etiqueta.rectTransform.position = new Vector2((min.x + max.x) * 0.5f, Mathf.Max(min.y - (Margen + 26f) * k, 30f * k));
+            etiqueta.rectTransform.position = new Vector2((min.x + max.x) * 0.5f, Mathf.Max(min.y - Separacion * k, 30f * k));
         }
 
         private void CrearEtiqueta()
@@ -112,14 +110,6 @@ namespace Terror.Prueba3D
             esc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             esc.referenceResolution = new Vector2(1920f, 1080f);
             esc.matchWidthOrHeight = 0.5f;
-
-            var m = new GameObject("Marco", typeof(RectTransform), typeof(Image));
-            m.transform.SetParent(go.transform, false);
-            marco = m.GetComponent<Image>();
-            marco.sprite = ResaltadorInteractuables.CrearSprite();
-            marco.type = Image.Type.Sliced;
-            marco.raycastTarget = false;
-            marco.enabled = false;
 
             var t = new GameObject("Texto", typeof(RectTransform));
             t.transform.SetParent(go.transform, false);

@@ -2622,7 +2622,7 @@ MonoBehaviour:
   desdeLaPunta: {x: 0, y: 0.25, z: -0.5}
   intensidad: 9
   color: {r: 1, g: 0.72, b: 0.42, a: 1}
-  colorAlMorir: {r: 1, g: 0.3, b: 0.12, a: 1}
+  colorAlMorir: {r: 1, g: 0.55, b: 0.3, a: 1}
   temblorLuz: 0.12
   temblorLugar: 0.04
 --- !u!114 &402316484
@@ -6228,8 +6228,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Terror.Prueba3D.ArmarioPrueba3D
   camara: {fileID: 1873557546}
-  pixelDelFoco: {x: 725, y: 250}
-  zoom: 0.78
+  pixelDelFoco: {x: 725, y: 290}
+  zoom: 0.95
   corrimiento: 0.35
 --- !u!1 &932488592
 GameObject:

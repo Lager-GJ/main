@@ -433,6 +433,9 @@ namespace Terror.UI
             if (fuenteAudio != null) fuenteAudio.Stop();
         }
 
+        /// <summary>Hay un texto en pantalla.</summary>
+        public bool Hablando => grupo != null && grupo.alpha > 0.01f;
+
         public void SoltarHover(Object quien)
         {
             if (dueno == quien) hoverActivo = false;

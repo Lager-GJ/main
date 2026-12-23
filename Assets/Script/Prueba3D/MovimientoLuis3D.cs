@@ -26,6 +26,8 @@ namespace Terror.Prueba3D
         [SerializeField] private Vector2 limitesZ = new Vector2(4.35f, 5.8f);
         [Tooltip("Lo que ocupan los pies de Luis para chocar con los muebles.")]
         [SerializeField] private float radioPies = 0.15f;
+        [Tooltip("Medio ancho del dibujo de Luis, en metros.")]
+        [SerializeField] private float medioLuis = 0.32f;
 
         [Tooltip("Distancia a la cámara del paso libre delante de los muebles, para rodearlos.")]
         [SerializeField] private float pasillo = 4.5f;
@@ -38,7 +40,15 @@ namespace Terror.Prueba3D
         /// <summary>Dónde está Luis en el piso: x de lado, y = distancia a la cámara.</summary>
         public Vector2 Posicion => new Vector2(transform.position.x, transform.position.z);
 
-        public Vector2 LimitesX => limitesX;
+        public Vector2 LimitesX => Lados(Posicion.y);
+
+        // De cerca se ve menos cuarto a los lados: el límite depende de la distancia, para que
+        // Luis no salga cortado (medio ancho visible del dibujo menos medio Luis).
+        private Vector2 Lados(float z)
+        {
+            float visible = 0.47f * CamaraPared3D.Ancho * z / CamaraPared3D.Focal - medioLuis;
+            return new Vector2(Mathf.Max(limitesX.x, -visible), Mathf.Min(limitesX.y, visible));
+        }
 
         /// <summary>Pone a Luis en otro x (al entrar a otra pared), delante de lo que haya ahí.</summary>
         public void Teletransportar(float x)
@@ -199,8 +209,12 @@ namespace Terror.Prueba3D
             return p;
         }
 
-        private Vector2 Limitar(Vector2 p) =>
-            new Vector2(Mathf.Clamp(p.x, limitesX.x, limitesX.y), Mathf.Clamp(p.y, limitesZ.x, limitesZ.y));
+        private Vector2 Limitar(Vector2 p)
+        {
+            float z = Mathf.Clamp(p.y, limitesZ.x, limitesZ.y);
+            Vector2 lados = Lados(z);
+            return new Vector2(Mathf.Clamp(p.x, lados.x, lados.y), z);
+        }
 
         private bool Libre(Vector2 p) =>
             !Physics.CheckSphere(new Vector3(p.x, radioPies + 0.05f, p.y), radioPies, Physics.AllLayers, QueryTriggerInteraction.Ignore);
