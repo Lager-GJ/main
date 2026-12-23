@@ -331,6 +331,7 @@ namespace Terror.UI
             // (reintentar, abrir JUEGO directo) el tutorial completo sale de nuevo.
             bool omitir = OmitirTutorial;
             OmitirTutorial = false;
+            if (!omitir) CollarCuarzo.RecogidoEnElIntentoAnterior = false;
             if (omitir)
             {
                 EmpezarConLaCajaEnLaMano();
@@ -354,8 +355,23 @@ namespace Terror.UI
         // Es el estado en que queda el cuarto justo después del portazo (ver TomarFosforos),
         // pero con el cajón cerrado y sin pasar por el tutorial: la caja ya es de Luis y el
         // paso "Pulsa E" del tutorial se dispara al recoger los fósforos.
+        private const string NombreCollar = "Collar de cuarzo";
+        private static readonly string[] TextosCollar =
+        {
+            "El collar de la abuela.",
+            "Una notita atada al cordón: «Si se pone rojo, quédate a oscuras».",
+        };
+        private ZonaCajon zonaCollar;
+
         private void EmpezarConLaCajaEnLaMano()
         {
+            var collar = FindFirstObjectByType<CollarCuarzo>();
+            if (collar != null && CollarCuarzo.RecogidoEnElIntentoAnterior)
+            {
+                collar.Poner();
+                if (zonaCollar != null) zonaCollar.gameObject.SetActive(false);
+            }
+
             QuitarCajaDelCajon();
             fase = Fase.Oscuro;
             PonerTinte(tinteOscuro);
@@ -468,6 +484,16 @@ namespace Terror.UI
                 return;
             }
 
+            if (zona == zonaCollar)
+            {
+                var collar = FindFirstObjectByType<CollarCuarzo>();
+                if (collar == null) return;
+                collar.Poner();
+                MirarObjeto(NombreCollar, Resources.Load<Sprite>("Cuco/collar"), null, null, TextosCollar, sonidoObjeto, zona,
+                    () => zonaCollar.gameObject.SetActive(false));
+                return;
+            }
+
             int i = Array.IndexOf(zonasElementos, zona);
             if (i < 0) return;
 
@@ -480,7 +506,7 @@ namespace Terror.UI
         // Con el cajón abierto en el cuarto, la cámara se acerca al objeto ahí mismo
         // (AcercamientoObjeto, 2026-10-30); si no, la ventana de primer plano, y sin
         // PrimerPlanoObjeto en la escena, la tarjeta de antes.
-        private void MirarObjeto(string nombre, Sprite dibujo, Sprite reverso, Sprite ilustracion, string[] textos, AudioClip sonido, ZonaCajon zona = null)
+        private void MirarObjeto(string nombre, Sprite dibujo, Sprite reverso, Sprite ilustracion, string[] textos, AudioClip sonido, ZonaCajon zona = null, Action alCerrar = null)
         {
             var pp = PrimerPlanoObjeto.Instance;
             Sprite frente = dibujo != null ? dibujo : ilustracion;
@@ -496,7 +522,7 @@ namespace Terror.UI
                 frente = frente,
                 reverso = reverso,
                 textos = textos,
-                alCerrar = ActualizarEtiqueta,
+                alCerrar = () => { alCerrar?.Invoke(); ActualizarEtiqueta(); },
             };
             var acercamiento = AcercamientoObjeto.Instance;
             bool enCuarto = acercamiento != null && zona != null && acercamiento.Mostrar(datos, zona.transform as RectTransform);
@@ -857,6 +883,12 @@ namespace Terror.UI
                 zonasElementos[i] = NuevaZona(e.nombre, e.sprite, e.posicion, e.tamano, e.rotacion);
             }
 
+            // El collar de la abuela, a un costado: recogerlo es opcional.
+            var cuarzo = FindFirstObjectByType<CollarCuarzo>();
+            var dibujoCollar = Resources.Load<Sprite>("Cuco/collar");
+            if (cuarzo != null && dibujoCollar != null && !cuarzo.Puesto)
+                zonaCollar = NuevaZona(NombreCollar, dibujoCollar, new Vector2(330f, 40f), new Vector2(440f, 450f), -8f);
+
             zonaFosforos = NuevaZona(nombreFosforos, fosforosYaDibujados ? null : spriteFosforos, posicionFosforos, tamanoFosforos, rotacionFosforos, fosforosYaDibujados);
 
             // Luz fría que entra desde la puerta (a la izquierda) y se pierde hacia la derecha.
@@ -1108,6 +1140,7 @@ namespace Terror.UI
             if (marcoCajon != null) marcoCajon.color = tinteActual;
             zonaFosforos?.AplicarTinte();
             zonaNota?.AplicarTinte();
+            zonaCollar?.AplicarTinte();
             if (zonasElementos != null)
                 foreach (var z in zonasElementos) z?.AplicarTinte();
         }

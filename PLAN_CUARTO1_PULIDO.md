@@ -107,6 +107,16 @@ Cada fósforo que se apaga acerca un poco más al Cuco, como promete el juego: �
 
 Las siluetas y los ojos serán provisionales (negros, hechos por Claude) hasta que llegue el arte del equipo.
 
+> **Estado de la fase 4 (2026-12-22):** rama `feat/fase4-cuco`, probada con capturas automáticas. La tabla de arriba es la idea original; lo hecho es esto (acordado con David el 22/12):
+> - **Cuándo** pasa cada cosa: `Script/Cuco/AparicionesCuco`. **Cómo** se dibuja en 2D: `VistaCuco2D` (en 3D se cambia solo esto).
+> - El personaje sale de la pantalla de derrota del equipo; las piezas están en `Resources/Cuco/`. La puerta abierta y la foto volteada son provisionales.
+> - Fósforo 1: ojos un instante; armario entreabierto. Fósforo 2: sombra en la cortina (pared 2), tele con estática, foto volteada. Fósforo 3: susto de la tele con el reflejo, «TE VEO» en el espejo. Último: aparece entero detrás de Luis.
+> - Los cambios pasan cuando Luis no está en esa pared; las apariciones esperan a que entre y lo llaman con pasos.
+> - **Collar:** ya no viene puesto, está en el cajón del velador y se puede pasar por alto. Solo avisa: sin él no se ve el cuarzo, pero el peligro corre igual.
+> - **Opción sin programar:** que la primera vez que se llene el cuarzo el collar se quiebre y salve a Luis; la segunda, pierde.
+> - A oscuras no hay ninguna `Light2D` encendida: si se agrega una, todo lo demás queda negro.
+> - Sin comprobar: los sonidos, el primer plano del collar, la partida con tutorial, «Intentar de nuevo» con el collar y una partida jugada a mano.
+
 ## Fase 5: menú
 
 | # | Qué | Listo cuando |

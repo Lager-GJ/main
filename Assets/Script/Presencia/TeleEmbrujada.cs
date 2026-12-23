@@ -63,6 +63,44 @@ namespace Terror
         private bool asustado;
         private bool enCurso;
 
+        private Coroutine estatica2;
+        private bool quedaEncendida;
+
+        /// <summary>El susto sin que nadie toque la tele (lo pide AparicionesCuco).</summary>
+        public void Dispararse()
+        {
+            if (enCurso || asustado) return;
+            StartCoroutine(Susto());
+        }
+
+        /// <summary>La tele queda prendida, con estática, hasta que se apague.</summary>
+        public void MostrarEstatica(bool encendida)
+        {
+            quedaEncendida = encendida;
+            Construir();
+            if (estatica2 != null) StopCoroutine(estatica2);
+            estatica2 = null;
+            pantalla.gameObject.SetActive(encendida);
+            // Sin Light2D: a oscuras no hay ninguna luz en el cuarto, y con una sola encendida
+            // todo lo demás queda negro. La pantalla ya se ve sola.
+            Luz(0f);
+            if (encendida) estatica2 = StartCoroutine(EstaticaFija());
+        }
+
+        private IEnumerator EstaticaFija()
+        {
+            int cuadro = 0;
+            while (true)
+            {
+                if (!enCurso && estatica != null && estatica.Length > 0)
+                {
+                    pantalla.sprite = estatica[cuadro++ % estatica.Length];
+                    pantalla.color = Color.white;
+                }
+                yield return EsperarSinPausa(Preferencias.ReducirDestellos ? 0.25f : 0.08f);
+            }
+        }
+
         public void OnPointerClick(PointerEventData e)
         {
             if (enCurso || !PuedeTocar()) return;
@@ -139,6 +177,7 @@ namespace Terror
             TiempoLento.Soltar(this);
             FosforoManager.Instance?.ReanudarQuemado(this);
             enCurso = false;
+            if (quedaEncendida) MostrarEstatica(true);
         }
 
         private void OnDisable()

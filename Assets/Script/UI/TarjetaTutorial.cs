@@ -57,7 +57,7 @@ namespace Terror.UI
                  "<size=40%>\n\n</size> deja un espacio corto entre párrafos.")]
         [TextArea(3, 8)]
         [SerializeField] private string textoSegundaPagina =
-            "El cuarzo que llevas contigo reacciona ante una presencia cercana.<size=40%>\n\n</size>" +
+            "El collar de cuarzo de la abuela reacciona ante una presencia cercana. Búscalo.<size=40%>\n\n</size>" +
             "Mientras tu fósforo está encendido, su barra se llena y se vuelve roja. Cuanto más llena, más cerca estará el peligro.";
         [Tooltip("cuarzoHUD_Tintable.png: el cuarzo en blanco y negro. La segunda página lo muestra gris (sin peligro) y rojo " +
                  "(peligro cerca), con los colores de CuarzoColor. Vacío = la segunda página va solo con texto.")]
