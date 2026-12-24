@@ -149,7 +149,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 395af49adf849a241bac1dfebe802a87, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PersistentAudio
-  sceneToStop: JUEGO
+  sceneToStop: Prueba3D_Cuarto
 --- !u!82 &62973724
 AudioSource:
   m_ObjectHideFlags: 0

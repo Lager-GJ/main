@@ -188,3 +188,10 @@ agenda de cerca al levantarlas (se ven desde la bolsa), jugarlo con ratón y tec
 
 Falta: oír los sonidos, jugarlo a mano, y el arte definitivo (la puerta y la foto siguen siendo
 provisionales). El collar que se quiebra y salva a Luis una vez sigue sin programar.
+
+## Fase 5 — el 3D es el juego del menú (2026-12-23)
+
+- Historia, «Omitir» y la cinemática de la puerta llevan a `Prueba3D_Cuarto`; la música del menú se
+  corta ahí. `JUEGO` queda fuera de la compilación: sigue en disco porque el constructor copia de ella.
+- Ganar guarda (cuarto 1 completado, cuarto 2 desbloqueado). «Volver» de la derrota regresa al menú
+  (apuntaba a un objeto del 2D que no viajaba). Reintentar y la pausa, sin cambios.

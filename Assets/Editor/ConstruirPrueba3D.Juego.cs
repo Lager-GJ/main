@@ -16,6 +16,7 @@ public static partial class ConstruirPrueba3D
     {
         "GameGanarPerderManager", "FosforoManager", "GestorDeAudio", "ControladorGeneral", "EventSystem",
         "Inventario", "PauseManager", "ManagerDerrota", "ManagerDeVictoria", "GameManager", "Mesita",
+        "Object", // tiene el Scriptcambio al que apunta el botón "Volver" de la derrota
     };
 
     // Cosas del cuarto 2D que viven dentro de la interfaz.
