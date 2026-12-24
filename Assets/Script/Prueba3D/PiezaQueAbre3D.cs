@@ -19,11 +19,14 @@ namespace Terror.Prueba3D
 
         public void Abrir() => Abierta = true;
 
+        /// <summary>Cuánto queda abierta aunque esté "cerrada" (0 a 1): el Cuco.</summary>
+        public float Entornada { get; set; }
+
         private void Awake() => lugar = transform.localPosition;
 
         private void Update()
         {
-            float destino = Abierta ? 1f : 0f;
+            float destino = Abierta ? 1f : Entornada;
             if (Mathf.Approximately(t, destino)) return;
             t = Mathf.MoveTowards(t, destino, Time.deltaTime / segundos);
             float e = Mathf.SmoothStep(0f, 1f, t);

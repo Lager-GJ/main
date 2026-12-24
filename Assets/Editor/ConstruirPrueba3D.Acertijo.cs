@@ -168,7 +168,7 @@ public static partial class ConstruirPrueba3D
         Object.DestroyImmediate(cajon.GetComponent<BoxCollider>()); // el clic es para el velador
 
         var caja = Parada("Caja_Fosforos", cajon.transform, Recurso<Texture2D>("Nueva_caja.png"),
-            new Vector3(bounds.center.x, bounds.max.y + 0.03f, bounds.min.z + 0.08f), 0.24f);
+            new Vector3(bounds.center.x - 0.05f, bounds.max.y + 0.03f, bounds.min.z + 0.08f), 0.22f);
         Object.DestroyImmediate(caja.GetComponent<BoxCollider>());
 
         var goLuz = new GameObject("LuzPuerta");

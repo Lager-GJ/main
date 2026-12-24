@@ -143,6 +143,7 @@ public static partial class ConstruirPrueba3D
 
         TraerPartida(juego, escena);
         Acertijo(pared1, pared2, pared3, armario);
+        Cuco(juego, pared1, pared3, pared4, armario);
         EditorSceneManager.CloseScene(juego, true);
         EditorSceneManager.SaveScene(escena, Escena);
         AssetDatabase.SaveAssets();
@@ -554,6 +555,11 @@ public static partial class ConstruirPrueba3D
         switch (valor)
         {
             case float f: p.floatValue = f; break;
+            case bool b: p.boolValue = b; break;
+            case Sprite[] dibujos3:
+                p.arraySize = dibujos3.Length;
+                for (int k = 0; k < dibujos3.Length; k++) p.GetArrayElementAtIndex(k).objectReferenceValue = dibujos3[k];
+                break;
             case int i: p.intValue = i; break;
             case Vector3 v: p.vector3Value = v; break;
             case Vector2 v2: p.vector2Value = v2; break;

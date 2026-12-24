@@ -23,6 +23,8 @@ namespace Terror.Prueba3D
         private static readonly int Mapa = Shader.PropertyToID("_BaseMap"), Tinte = Shader.PropertyToID("_BaseColor");
         private MaterialPropertyBlock bloque;
         private float brillo;
+        private CollarCuarzo collar;
+        private SpriteRenderer dibujoCollar;
 
         private void Awake()
         {
@@ -30,11 +32,28 @@ namespace Terror.Prueba3D
             brillo = brilloAOscuras;
         }
 
+        // El collar es un sprite hijo que mueve CollarCuarzo: va apenas delante del plano de Luis.
+        private void PonerCollar(bool visible)
+        {
+            if (collar == null) { collar = GetComponent<CollarCuarzo>(); return; }
+            if (dibujoCollar == null)
+            {
+                var hijo = transform.Find("CollarCuarzo");
+                if (hijo == null) return;
+                dibujoCollar = hijo.GetComponent<SpriteRenderer>();
+            }
+            dibujoCollar.enabled = visible && collar.Puesto;
+            Vector3 p = dibujoCollar.transform.position;
+            p.z = transform.position.z - 0.01f;
+            dibujoCollar.transform.position = p;
+        }
+
         private void LateUpdate()
         {
             origen.enabled = false; // en 3D el SpriteRenderer solo sirve para saber qué cuadro toca
             bool visible = camara == null || !camara.Enfocada;
             dibujo.enabled = sombra.enabled = visible && origen.sprite != null;
+            PonerCollar(visible);
             if (!dibujo.enabled) return;
 
             var fm = FosforoManager.Instance;

@@ -13,6 +13,10 @@ namespace Terror
     /// <summary>Cómo se dibuja el Cuco. Hoy VistaCuco2D; en 3D se cambia solo esto.</summary>
     public interface IVistaCuco
     {
+        /// <summary>La pared que se está viendo (0 a 3).</summary>
+        int ParedActual { get; }
+        /// <summary>A mitad de un cambio de pared o con la cámara acercada: no mostrar nada.</summary>
+        bool Ocupada { get; }
         void Ojos(int pared);
         void Cambiar(CambioCuco cambio);
         void Aparecer(AparicionCuco aparicion);
@@ -38,22 +42,28 @@ namespace Terror
         private readonly List<(CambioCuco cambio, int pared)> cambios = new List<(CambioCuco, int)>();
         private readonly List<(AparicionCuco aparicion, int pared)> apariciones = new List<(AparicionCuco, int)>();
 
-        private static int ParedActual => ParedesCuarto.Instance != null ? ParedesCuarto.Instance.ParedActual : 0;
+        private int paredVista = -1;
+        private int ParedActual => vista.ParedActual;
 
         private void Awake() => vista = GetComponent<IVistaCuco>();
 
         private void OnEnable()
         {
             GameEvents.OnNivelPresenciaCambiado += AlSubirNivel;
-            ParedesCuarto.OnParedCambiada += AlCambiarPared;
             PresenciaManager.OnDerrotaInminente += AlPerder;
         }
 
         private void OnDisable()
         {
             GameEvents.OnNivelPresenciaCambiado -= AlSubirNivel;
-            ParedesCuarto.OnParedCambiada -= AlCambiarPared;
             PresenciaManager.OnDerrotaInminente -= AlPerder;
+        }
+
+        private void Update()
+        {
+            if (cambios.Count == 0 || ParedActual == paredVista) return;
+            paredVista = ParedActual;
+            AlCambiarPared(paredVista);
         }
 
         private void Start()
@@ -105,12 +115,11 @@ namespace Terror
         }
 
         // Con el juego en pausa, otra cosa en primer plano o a mitad de un fundido no se muestra nada.
-        private static bool SePuedeMostrar()
+        private bool SePuedeMostrar()
         {
             if (Time.timeScale == 0f) return false;
             if (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState != GameState.Juego) return false;
-            if (ParedesCuarto.Instance != null && ParedesCuarto.Instance.Cambiando) return false;
-            if (CamaraController.Instance != null && CamaraController.Instance.Enfocando) return false;
+            if (vista.Ocupada) return false;
             var panel = PanelInspeccion.Instance;
             return panel == null || (!panel.EstaAbierto && !panel.HayCapaAbierta);
         }

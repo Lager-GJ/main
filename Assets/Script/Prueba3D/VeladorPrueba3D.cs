@@ -16,6 +16,10 @@ namespace Terror.Prueba3D
         [SerializeField] private PiezaQueAbre3D cajon;
         [SerializeField] private GameObject caja;
         [SerializeField] private Light luzPuerta;
+        [SerializeField] private CollarCuarzo collar;
+        [SerializeField] private GameObject collarEnCajon;
+        [TextArea(1, 3)] [SerializeField] private string textoCollar =
+            "El collar de la abuela. Una notita atada al cordón: «Si se pone rojo, quédate a oscuras».";
         [SerializeField] private TMP_FontAsset fuente;
         [SerializeField] private AudioClip sonidoCajon, sonidoFosforos, sonidoPortazo;
         [TextArea(1, 3)] [SerializeField] private string textoInicio = "El cajón de la abuelita está abierto. Ahí guarda sus fósforos.";
@@ -38,10 +42,12 @@ namespace Terror.Prueba3D
             yield return null;
             if (partida.YaTieneFosforos) // "Intentar de nuevo"
             {
+                if (CollarCuarzo.RecogidoEnElIntentoAnterior) collar.Poner();
                 Tomada();
                 luzPuerta.enabled = false;
                 yield break;
             }
+            CollarCuarzo.RecogidoEnElIntentoAnterior = false;
             revisable.SinLuz = true;
             cajon.Abierta = true;
             CartelNarrativa.Instancia.Decir(this, textoInicio, fuente);
@@ -52,12 +58,24 @@ namespace Terror.Prueba3D
             tomada = true;
             caja.SetActive(false);
             revisable.SinLuz = false;
+            var delCollar = collarEnCajon.GetComponent<Interactuable3D>();
+            delCollar.SinLuz = false;
+        }
+
+        private void Update() => collarEnCajon.SetActive(cajon.Abierta && !collar.Puesto);
+
+        public void TomarCollar()
+        {
+            collar.Poner();
+            Sonar(sonidoFosforos);
+            CartelNarrativa.Instancia.Decir(this, textoCollar, fuente);
         }
 
         public void Revisar()
         {
             if (tomando) return;
             if (!tomada) { StartCoroutine(Tomar()); return; }
+            if (!cajon.Abierta) { cajon.Abierta = true; Sonar(sonidoCajon); } // por si quedó el collar
             CartelNarrativa.Instancia.Decir(this, nota[linea++ % nota.Length], fuente);
         }
 

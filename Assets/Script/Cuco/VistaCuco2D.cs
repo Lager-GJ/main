@@ -53,6 +53,12 @@ namespace Terror
             audioFuente.spatialBlend = 0f;
         }
 
+        public int ParedActual => ParedesCuarto.Instance != null ? ParedesCuarto.Instance.ParedActual : 0;
+
+        public bool Ocupada =>
+            (ParedesCuarto.Instance != null && ParedesCuarto.Instance.Cambiando)
+            || (CamaraController.Instance != null && CamaraController.Instance.Enfocando);
+
         private static Vector3 Punto(int pared, float x, float y)
         {
             float centroX = ParedesCuarto.Instance != null ? ParedesCuarto.Instance.CentroX(pared) : 0f;

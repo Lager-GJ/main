@@ -177,3 +177,14 @@ Reutiliza `CandadoNumerico`, `Cerradura`, `SecuenciaAperturaLata` y `PantallaFin
 
 Falta: el collar (fase 4), la tarjeta de la nota con su dibujo (hoy es texto), mirar la foto y la
 agenda de cerca al levantarlas (se ven desde la bolsa), jugarlo con ratón y teclado y con sonido.
+
+## Fase 4 — collar, cuarzo y Cuco (2026-12-23)
+
+- **Collar:** está en el cajón del velador, junto a la caja; se puede pasar por alto (al volver a
+  revisar el velador el cajón se abre otra vez). Sin él no se ve el cuarzo, pero el peligro corre.
+- **Cuco:** `AparicionesCuco` (cuándo) es la misma del 2D; `VistaCuco3D` (cómo) es la vista 3D.
+  Fósforo 1: ojos y puerta del armario entornada. 2: sombra en la cortina, tele con estática, foto
+  dada vuelta. 3: susto de la tele y «TE VEO» en el espejo. Último: entero detrás de Luis.
+
+Falta: oír los sonidos, jugarlo a mano, y el arte definitivo (la puerta y la foto siguen siendo
+provisionales). El collar que se quiebra y salva a Luis una vez sigue sin programar.
