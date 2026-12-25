@@ -165,15 +165,15 @@ namespace Terror
             borde.enabled = !conArte && !modoLibro && !conPapel;
             titulo.color = conPapel ? ArteUI.Tinta : new Color(1f, 1f, 1f, 0.8f);
             // El papel tiene el borde roto arriba: el título baja para quedar adentro.
-            titulo.rectTransform.anchoredPosition = new Vector2(0f, TamanoTarjeta.y * 0.5f - (conPapel ? 90f : 40f));
+            titulo.rectTransform.anchoredPosition = new Vector2(0f, TamanoTarjeta.y * 0.5f - (conPapel ? 118f : 40f));
             dibujo.enabled = !conArte;
             titulo.gameObject.SetActive(!conArte && !modoLibro);
             titulo.text = nombre;
 
             // Libro: las dos hojas ocupan casi toda la pantalla; tarjeta normal: el dibujo chico.
             // Sobre el papel el dibujo es un poco más chico y más abajo, para no tocar el título.
-            dibujo.rectTransform.anchoredPosition = modoLibro ? new Vector2(0f, 50f) : new Vector2(0f, conPapel ? -40f : -20f);
-            dibujo.rectTransform.sizeDelta = modoLibro ? new Vector2(1320f, 743f) : TamanoTarjeta * (conPapel ? 0.6f : 0.72f);
+            dibujo.rectTransform.anchoredPosition = modoLibro ? new Vector2(0f, 50f) : new Vector2(0f, conPapel ? -58f : -20f);
+            dibujo.rectTransform.sizeDelta = modoLibro ? new Vector2(1320f, 743f) : TamanoTarjeta * (conPapel ? 0.5f : 0.72f);
             zonaIzquierda.SetActive(modoLibro);
             zonaDerecha.SetActive(modoLibro);
             ayuda.text = modoLibro ? AyudaLibro : AyudaNormal;

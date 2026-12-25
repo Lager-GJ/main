@@ -377,7 +377,7 @@ namespace Terror
             BotonPlano(tarjeta.gameObject, null); // un clic sobre la tarjeta no cierra
             placa = tarjeta.gameObject;
 
-            var textoTitulo = NuevoTexto("Titulo", tarjeta.transform, new Vector2(0f, 205f), new Vector2(760f, 70f), 52f, FontStyles.Normal, fuente);
+            var textoTitulo = NuevoTexto("Titulo", tarjeta.transform, new Vector2(0f, 238f), new Vector2(680f, 70f), 52f, FontStyles.Normal, fuente);
             textoTitulo.text = titulo;
             textoTitulo.color = ArteUI.Tinta;
 
@@ -420,20 +420,20 @@ namespace Terror
             }
 
             // La pista, abajo dentro de la tarjeta.
-            pista = NuevoTexto("Pista", tarjeta.transform, new Vector2(0f, -218f), new Vector2(760f, 70f), 30f, FontStyles.Italic, fuente);
-            pista.color = new Color(ArteUI.Tinta.r, ArteUI.Tinta.g, ArteUI.Tinta.b, 0.85f);
+            pista = NuevoTexto("Pista", tarjeta.transform, new Vector2(0f, -205f), new Vector2(660f, 120f), 38f, FontStyles.Italic, fuente);
+            pista.color = ArteUI.Tinta;
             pista.textWrappingMode = TextWrappingModes.Normal;
             pista.enableAutoSizing = true;
-            pista.fontSizeMin = 22f;
-            pista.fontSizeMax = 30f;
+            pista.fontSizeMin = 30f;
+            pista.fontSizeMax = 38f;
 
             panel.SetActive(false);
         }
 
-        private static readonly Vector2 TamTarjeta = new Vector2(900f, 580f);
+        private static readonly Vector2 TamTarjeta = new Vector2(900f, 740f);
         private static readonly Vector2 TamRueda = new Vector2(140f, 190f);
         private const float PasoRuedas = 170f;
-        private const float YRuedas = 0f;
+        private const float YRuedas = 35f;
         private const int RadioRueda = 10;
 
         // Flecha en "V" para subir o bajar una rueda. La zona de clic es más grande que el dibujo.

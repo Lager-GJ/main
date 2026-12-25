@@ -33,6 +33,7 @@ namespace Terror.Prueba3D
         private Interactuable3D revisable;
         private bool tomada, tomando;
         private int linea;
+        private string etiquetaDespues;
 
         private void Awake() => revisable = GetComponent<Interactuable3D>();
 
@@ -49,6 +50,8 @@ namespace Terror.Prueba3D
             }
             CollarCuarzo.RecogidoEnElIntentoAnterior = false;
             revisable.SinLuz = true;
+            etiquetaDespues = revisable.Etiqueta;
+            revisable.Etiqueta = "Tomar los fósforos";
             cajon.Abierta = true;
             CartelNarrativa.Instancia.Decir(this, textoInicio, fuente);
         }
@@ -58,6 +61,7 @@ namespace Terror.Prueba3D
             tomada = true;
             caja.SetActive(false);
             revisable.SinLuz = false;
+            if (etiquetaDespues != null) revisable.Etiqueta = etiquetaDespues;
             var delCollar = collarEnCajon.GetComponent<Interactuable3D>();
             delCollar.SinLuz = false;
         }
@@ -98,6 +102,8 @@ namespace Terror.Prueba3D
             cajon.Abierta = false;
             Sonar(sonidoCajon);
             Tomada();
+            // La hoja de instrucciones espera a que se termine de leer la frase.
+            for (float t = 0f; t < 4f && CartelNarrativa.Instancia.Hablando; t += Time.deltaTime) yield return null;
             tomando = false;
             partida.EntregarFosforos();
         }

@@ -195,3 +195,22 @@ provisionales). El collar que se quiebra y salva a Luis una vez sigue sin progra
   corta ahí. `JUEGO` queda fuera de la compilación: sigue en disco porque el constructor copia de ella.
 - Ganar guarda (cuarto 1 completado, cuarto 2 desbloqueado). «Volver» de la derrota regresa al menú
   (apuntaba a un objeto del 2D que no viajaba). Reintentar y la pausa, sin cambios.
+
+## Arreglos de la primera prueba con alguien nuevo (video del 24/12)
+
+Ganó en ~4:20, pero con unas 5 ayudas de quien estaba al lado. Lo que se corrigió:
+
+- **Lata:** con el cajón cerrado queda agachada adentro y no se toca (se podía ganar sin la llave).
+  Al abrirla, el cuarto se oscurece detrás y desaparece antes de «¡Nivel completado!».
+- **Collar:** cada dibujo del Cuco usa su propio material; el collar de Luis salía como otro par de ojos.
+- **Tele con estática:** al mirarla dice «Nadie la prendió…», no «Está apagada».
+- **Sombra de la cortina:** el borde de abajo se difumina.
+- **Inicio:** Luis revisa el velador desde el lado y no tapa la caja; la etiqueta dice «Tomar los fósforos».
+  El aviso de caminar es una línea abajo, menciona el clic y no gasta fósforo.
+- **Pistas:** la agenda ya no muestra «19..» a medias (se leía 1969); la foto avisa que tiene algo atrás
+  y «Voltear» lo lee; la llave explica dónde va, y el tocador avisa que no es ahí.
+- **Textos:** los avisos esperan a que Luis termine de hablar; la frase se corta al cambiar de pared;
+  los títulos no pisan el borde; la bolsa se esconde detrás del objeto que se mira.
+
+Comprobado con una partida automática hasta la victoria y capturas. Falta jugarlo a mano, con sonido, y
+otra prueba con alguien nuevo **sin ayudarle**.

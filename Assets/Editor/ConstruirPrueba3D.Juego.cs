@@ -45,6 +45,9 @@ public static partial class ConstruirPrueba3D
         foreach (var tipo in new[] { typeof(Terror.UI.ResaltadoParpadeo), typeof(ClicEnObjeto), typeof(SpriteRenderer), typeof(Collider2D) })
             foreach (var c in mesita.GetComponents(tipo)) Object.DestroyImmediate(c);
 
+        TextosDelCuarto(Raiz("Inventario").GetComponent<Inventario>());
+        AvisoDeMovimiento(interfaz.transform);
+
         partida = new GameObject("Partida").AddComponent<PartidaPrueba3D>();
         Poner(partida, "fosforos", mesita.GetComponent<ObjetoRecogible>());
 
@@ -55,5 +58,51 @@ public static partial class ConstruirPrueba3D
             escenas.Add(new EditorBuildSettingsScene(Escena, true));
             EditorBuildSettings.scenes = escenas.ToArray();
         }
+    }
+
+    // Lo que no se entendió en la primera prueba con alguien nuevo (24/12).
+    private static void TextosDelCuarto(Inventario inventario)
+    {
+        var so = new SerializedObject(inventario);
+        var catalogo = so.FindProperty("catalogo");
+        for (int i = 0; i < catalogo.arraySize; i++)
+        {
+            var objeto = catalogo.GetArrayElementAtIndex(i);
+            var textos = objeto.FindPropertyRelative("textos");
+            switch (objeto.FindPropertyRelative("id").stringValue)
+            {
+                case "foto_campo":
+                    textos.GetArrayElementAtIndex(0).stringValue = "Una foto vieja de una casa en el campo. Tiene algo escrito atrás.";
+                    break;
+                case "agenda":
+                    objeto.FindPropertyRelative("textosLibro").GetArrayElementAtIndex(1).stringValue =
+                        "«Neceser: el mejor viaje de mi vida». Arrancaron el año... ¿Cuándo fue ese viaje?";
+                    break;
+                case "llave_armario":
+                    textos.arraySize = 1;
+                    textos.GetArrayElementAtIndex(0).stringValue = "La llave del armario. Abre el cajón de arriba: se usa sola al tocarlo.";
+                    break;
+            }
+        }
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // Una línea abajo, en vez del cartel grande sobre Luis.
+    private static void AvisoDeMovimiento(Transform interfaz)
+    {
+        var panel = interfaz.GetComponentsInChildren<Transform>(true).First(t => t.name == "PanelAD");
+        foreach (var tecla in new[] { "ImageA", "ImageD" }) Object.DestroyImmediate(panel.Find(tecla).gameObject);
+        var texto = panel.Find("TextoMovimiento").GetComponent<TMPro.TMP_Text>();
+        texto.text = "Camina con<space=30><link=tecla>A</link><space=30>y<space=30><link=tecla>D</link><space=30>o haz clic en el piso";
+        texto.enableAutoSizing = false;
+        texto.fontSize = 42f;
+        texto.margin = Vector4.zero;
+        texto.alignment = TMPro.TextAlignmentOptions.Center;
+        texto.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+        var rt = texto.rectTransform;
+        rt.localScale = Vector3.one;
+        rt.sizeDelta = new Vector2(1200f, 70f);
+        rt.anchoredPosition = new Vector2(0f, -455f);
+        if (texto.GetComponent<Terror.UI.MarcoTeclas>() == null) texto.gameObject.AddComponent<Terror.UI.MarcoTeclas>();
     }
 }

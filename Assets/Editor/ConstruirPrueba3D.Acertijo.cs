@@ -18,6 +18,7 @@ public static partial class ConstruirPrueba3D
     private static PartidaPrueba3D partida;
     private static CandadoNumerico neceser;
     private static Cerradura cajonDelJuego, lataDelJuego;
+    private static RectTransform chisteLata;
 
     private static T Recurso<T>(string ruta) where T : Object
     {
@@ -52,6 +53,7 @@ public static partial class ConstruirPrueba3D
         rt.anchoredPosition = new Vector2(0f, -200f);
         rt.sizeDelta = new Vector2(220f, 220f);
         rt.SetAsLastSibling();
+        lata.GetComponent<UnityEngine.UI.Image>().color = Color.white; // el tono era para el cuarto a oscuras
         lata.SetActive(false);
         lataDelJuego = lata.GetComponent<Cerradura>();
 
@@ -59,7 +61,11 @@ public static partial class ConstruirPrueba3D
         chiste.SetParent(interfaz.transform, false);
         chiste.anchorMin = chiste.anchorMax = new Vector2(0.5f, 0.5f);
         chiste.anchoredPosition = new Vector2(0f, -360f);
-        Poner(lata.GetComponent<SecuenciaAperturaLata>(), "subirAlAbrir", 200f);
+        chisteLata = chiste;
+        var secuencia = lata.GetComponent<SecuenciaAperturaLata>();
+        Poner(secuencia, "subirAlAbrir", 200f);
+        Poner(secuencia, "esperaAntesDeGanar", 4f);
+        Poner(secuencia, "ocultarAlGanar", true); // si no, los textos del final caen encima
     }
 
     // Un dibujo suelto (con transparencia) sobre cuatro puntos del mundo.
@@ -110,12 +116,12 @@ public static partial class ConstruirPrueba3D
         }
         var foto = Lamina("Foto_Campo", pared3.transform, Recurso<Texture2D>("Acertijos/Foto_Campo_Piso.png"),
             Piso(685, 467), Piso(753, 467), Piso(753, 495), Piso(685, 495));
-        Guardable(foto, "Levantar la foto", new Vector2(0.55f, 4.75f), "foto_campo");
+        Guardable(foto, "Levantar la foto", new Vector2(0.55f, 4.75f), "foto_campo", "Una foto del campo. Tiene algo escrito atrás.");
 
         // Agenda: sobre la mesa de coser.
         var agenda = Parada("Agenda", pared3.transform, Recurso<Texture2D>("Acertijos/Agenda_Abuela.png"),
             C.Punto(245f, 236f, ZMesaCostura - 0.02f), 0.34f);
-        Guardable(agenda, "Tomar la agenda", new Vector2(-1.25f, 5.15f), "agenda");
+        Guardable(agenda, "Tomar la agenda", new Vector2(-1.25f, 5.15f), "agenda", "La agenda de la abuelita. La guardé en la bolsa.");
 
         // Neceser: el panel de cuadros del frente del tocador.
         VolverA(2);
@@ -140,16 +146,19 @@ public static partial class ConstruirPrueba3D
         var caja = Volumen(pieza.GetComponent<BoxCollider>());
         var lata = Parada("Lata", pieza.transform, Recurso<Texture2D>("Acertijos/Galletas_Cerradas_.png"),
             new Vector3(caja.center.x, caja.max.y + 0.03f, caja.min.z + 0.1f), 0.36f);
-        Poner(lata.AddComponent<LataPrueba3D>(), "lataEnPantalla", lataDelJuego);
+        var lata3D = lata.AddComponent<LataPrueba3D>();
+        Poner(lata3D, "lataEnPantalla", lataDelJuego);
+        Poner(lata3D, "chiste", chisteLata);
     }
 
     // collider.bounds todavía no está al día en un objeto recién armado.
     private static Bounds Volumen(BoxCollider c) => new Bounds(c.transform.position + c.center, c.size);
 
-    private static void Guardable(GameObject go, string etiqueta, Vector2 llegada, string id)
+    private static void Guardable(GameObject go, string etiqueta, Vector2 llegada, string id, string alGuardar)
     {
         var tomar = go.AddComponent<TomarPrueba3D>();
         Poner(tomar, "idObjeto", id);
+        Poner(tomar, "textoGuardado", alGuardar);
         Poner(tomar, "sonido", Recurso<AudioClip>("Audio/sfx_explorar_objeto.wav"));
         var it = Revisable(go, etiqueta, llegada, null);
         UnityEventTools.AddPersistentListener(EventoDe(it), tomar.Tomar);

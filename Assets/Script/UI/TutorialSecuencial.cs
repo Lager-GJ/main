@@ -93,6 +93,7 @@ namespace Terror.UI
         private bool terminado;
         private bool pausandoJuego;
         private bool fosforosBloqueados;
+        private float silencio;             // cuánto hace que Luis no dice nada
         private float tiempoActivo;
         private float temporizadorMensaje;
         private GameObject panelPendiente;  // mensaje que sigue visible esperando al paso siguiente
@@ -103,6 +104,7 @@ namespace Terror.UI
         // Banderas "ya pasó": si el jugador hace algo antes de que le toque ese paso
         // (por ejemplo recoge el objeto antes de llegar al marcador), el tutorial no
         // se queda esperando un evento que ya ocurrió.
+        private const float EsperaDeSilencio = 1.5f;
         private bool fosforoYaEncendido;
         private bool fosforoYaApagado;
         private bool objetoYaRecogido;
@@ -128,6 +130,7 @@ namespace Terror.UI
             ObjetoInteractivo.OnObjetoInspeccionado -= MarcarObjetoInspeccionado;
             PanelInspeccion.OnCerrado -= MarcarPrimerPlanoCerrado;
             Inventario.OnObjetoAgregado -= MarcarObjetoGuardado;
+            FosforoSinGastar(false);
 
             // timeScale es global y sobrevive al cambio de escena: nunca lo dejamos en 0.
             if (pausandoJuego)
@@ -187,6 +190,7 @@ namespace Terror.UI
         {
             if (estado != GameState.Derrota && estado != GameState.Victoria) return;
 
+            FosforoSinGastar(false);
             foreach (var paso in pasos) Apagar(paso.panel);
             Apagar(panelPermanente);
             Apagar(panelPendiente);
@@ -228,6 +232,7 @@ namespace Terror.UI
             }
 
             tiempoActivo += PasoDeTiempo();
+            silencio = CartelNarrativa.Instancia.Hablando ? 0f : silencio + PasoDeTiempo();
             Paso paso = pasos[indice];
 
             if (!mensajeVisible)
@@ -244,6 +249,10 @@ namespace Terror.UI
                     paso = pasos[indice];
                 }
 
+                // Los avisos sueltos (al apagarse un fósforo, al guardar algo) esperan a que Luis
+                // termine de hablar: salían dos textos a la vez (video del 24/12).
+                if (paso.enCualquierOrden && silencio < EsperaDeSilencio) return;
+
                 if ((!tapado || paso.permitirEnPrimerPlano) && DisparadorCumplido(paso)) MostrarPaso(paso);
                 return;
             }
@@ -254,7 +263,7 @@ namespace Terror.UI
             Esconder(paso.panel, oculto);
             if (oculto) return;
 
-            if (paso.cerrarAlMoverse && JugadorPulsoMovimiento())
+            if (paso.cerrarAlMoverse && (JugadorPulsoMovimiento() || HizoClicParaCaminar(paso)))
             {
                 CerrarPaso(paso);
                 return;
@@ -443,6 +452,7 @@ namespace Terror.UI
             temporizadorMensaje = paso.segundosVisible;
             if (paso.permanente) panelPermanente = paso.panel;
 
+            if (paso.cerrarAlMoverse) FosforoSinGastar(true);
             if (paso.panel != null) paso.panel.SetActive(true);
             if (paso.resaltar != null) paso.resaltar.Activar();
 
@@ -457,6 +467,7 @@ namespace Terror.UI
 
         private void CerrarPaso(Paso paso)
         {
+            if (paso.cerrarAlMoverse) FosforoSinGastar(false);
             if (paso.panel != null && !paso.permanente)
             {
                 if (paso.mantenerHastaSiguientePaso)
@@ -506,6 +517,16 @@ namespace Terror.UI
             return Terror.Controles.Pulsada(Terror.Accion.Izquierda) || Terror.Controles.Pulsada(Terror.Accion.Derecha);
         }
 
+        // También se camina con clic. El primer segundo no cuenta: puede ser el clic que cerró la hoja.
+        private bool HizoClicParaCaminar(Paso paso) =>
+            temporizadorMensaje < paso.segundosVisible - 1f && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+
+        // Mientras se enseña a caminar el fósforo no se gasta.
+        private static void FosforoSinGastar(bool si)
+        {
+            if (FosforoManager.Instance != null) FosforoManager.Instance.SinGastar = si;
+        }
+
         private void DesbloquearFosforos()
         {
             if (!fosforosBloqueados) return;
@@ -517,7 +538,11 @@ namespace Terror.UI
 
         private void MarcarFosforoEncendido() => fosforoYaEncendido = true;
 
-        private void MarcarFosforoApagado() => fosforoYaApagado = true;
+        private void MarcarFosforoApagado()
+        {
+            fosforoYaApagado = true;
+            silencio = 0f; // lo que Luis piensa al quedar a oscuras va primero
+        }
 
         private void MarcarObjetoRecogido(ObjetoRecogible objeto)
         {

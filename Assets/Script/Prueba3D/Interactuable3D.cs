@@ -30,6 +30,10 @@ namespace Terror.Prueba3D
         [Tooltip("Se puede tocar sin fósforo (el velador antes de tener la caja).")]
         [SerializeField] private bool sinLuz;
 
+        [Tooltip("Opcional: con este objeto en la bolsa dice otra cosa (la llave del armario en el tocador).")]
+        [SerializeField] private string idConObjeto;
+        [SerializeField] private string textoConObjeto;
+
         private static readonly int Tinte = Shader.PropertyToID("_BaseColor");
         private Renderer[] renderers;
         private Color[] tintes; // el color propio de cada material (la madera lisa del armario es oscura)
@@ -38,7 +42,7 @@ namespace Terror.Prueba3D
         private float brillo;
         private int siguienteTexto;
 
-        public string Etiqueta => etiqueta;
+        public string Etiqueta { get => etiqueta; set => etiqueta = value; }
         public bool SinLuz { get => sinLuz; set => sinLuz = value; }
 
         /// <summary>La caja que ocupa el objeto en el mundo (para enmarcarlo en pantalla).</summary>
@@ -74,10 +78,25 @@ namespace Terror.Prueba3D
 
         public void Marcar(bool si) => marcado = si;
 
+        /// <summary>Lo que dice desde ahora (la tele encendida). Devuelve lo que decía antes.</summary>
+        public string[] CambiarTextos(params string[] nuevos)
+        {
+            var antes = textos;
+            textos = nuevos;
+            siguienteTexto = 0;
+            return antes;
+        }
+
+        // Al cambiar de pared la frase no se queda en pantalla.
+        private void OnDisable() => CartelNarrativa.Soltar(this);
+
         public void Revisar(MovimientoLuis3D luis)
         {
             luis?.MirarHacia(transform.TransformPoint(CentroLocal()).x);
-            if (textos != null && textos.Length > 0)
+            var inventario = Inventario.Instance;
+            if (inventario != null && inventario.Tiene(idConObjeto))
+                CartelNarrativa.Instancia.Decir(this, textoConObjeto, fuente);
+            else if (textos != null && textos.Length > 0)
                 CartelNarrativa.Instancia.Decir(this, textos[siguienteTexto++ % textos.Length], fuente);
             alRevisar?.Invoke();
         }

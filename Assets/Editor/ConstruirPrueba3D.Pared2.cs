@@ -74,6 +74,9 @@ public static partial class ConstruirPrueba3D
             new[] { "No hay nadie. Solo la noche." });
         Revisable(tocador.gameObject, "Revisar el tocador", new Vector2(0.2f, 5.3f),
             new[] { "Los frascos de la abuelita. Todo huele a ella." });
+        var conLlave = tocador.GetComponent<Terror.Prueba3D.Interactuable3D>();
+        Poner(conLlave, "idConObjeto", "llave_armario");
+        Poner(conLlave, "textoConObjeto", "La llave no entra aquí. Es la del armario.");
         Revisable(espejo.gameObject, "Mirar el espejo", new Vector2(1.85f, 5.3f),
             new[] { "El espejo está muy oscuro." });
         return pared;

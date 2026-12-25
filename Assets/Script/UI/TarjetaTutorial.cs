@@ -153,6 +153,13 @@ namespace Terror.UI
             if (k[Controles.Equivalente(teclaQueCierra)].wasPressedThisFrame) Siguiente();
         }
 
+        // Si ya lo tomó del cajón, no se le pide que lo busque.
+        private string TextoDelCollar()
+        {
+            var collar = FindFirstObjectByType<CollarCuarzo>();
+            return collar != null && collar.Puesto ? textoSegundaPagina.Replace(" Búscalo.", "") : textoSegundaPagina;
+        }
+
         private bool HaySegundaPagina => !string.IsNullOrEmpty(textoSegundaPagina);
 
         // Índice de la última página (0 = una sola, 2 = las tres).
@@ -182,7 +189,7 @@ namespace Terror.UI
             bool ultima = pagina > 0 && pagina == UltimaPagina;
             bool soloTexto = pagina == 2 || (pagina == 1 && cuarzo == null);
 
-            titulo.text = pagina == 0 ? textoPrimeraPagina : pagina == 1 ? textoSegundaPagina : textoTerceraPagina;
+            titulo.text = pagina == 0 ? textoPrimeraPagina : pagina == 1 ? TextoDelCollar() : textoTerceraPagina;
             posTitulo = pagina == 0 ? posTituloPrimera : (soloTexto ? posTituloSinImagenes : posTituloPrimera);
             rectTitulo.anchoredPosition = posTitulo;
             rectTitulo.sizeDelta = new Vector2(anchoTexto, soloTexto ? alturaTextoSinImagenes : alturaConImagenes);

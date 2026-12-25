@@ -13,6 +13,8 @@ public static partial class ConstruirPrueba3D
     private static Vector2[] M(params float[] n) => Pares(n, 0f, 0f, 1.4f);
 
     // Profundidades: salen de dónde tocan el piso en el dibujo.
+    // Al costado: parado enfrente tapaba el cajón con la caja de fósforos (video del 24/12).
+    private static readonly Vector2 LadoDelVelador = new Vector2(-0.68f, 5.2f);
     private const float ZVelador = 5.45f, ZEncima = 5.6f, ZCama = 4.92f, ZFondo = 5.97f;
 
     private static readonly (string nombre, float z, Vector2[] p)[] Siluetas1 =
@@ -70,7 +72,7 @@ public static partial class ConstruirPrueba3D
         Obstaculo(t, "Cama", X(750f, ZCama), X(1125f, ZCama), ZCama, C.Fondo);
 
         // Lo que se puede revisar. Textos provisionales.
-        Revisable(veladorIzq.gameObject, "Revisar el velador", new Vector2(-0.15f, 5.2f), null); // lo completa Acertijo
+        Revisable(veladorIzq.gameObject, "Revisar el velador", LadoDelVelador, null); // lo completa Acertijo
         Revisable(objetos.Find("Virgen").gameObject, "Mirar la virgen", new Vector2(1.75f, 5.2f),
             new[] { "La abuelita le reza todas las noches." });
         Revisable(cama.gameObject, "Mirar la cama", new Vector2(0.7f, 4.6f),

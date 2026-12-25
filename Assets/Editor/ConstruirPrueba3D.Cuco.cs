@@ -98,6 +98,7 @@ public static partial class ConstruirPrueba3D
         pantalla.gameObject.SetActive(false);
         Poner(vista, "pantallaTele", pantalla);
         Poner(vista, "luzTele", luz);
+        Poner(vista, "revisarTele", pared3.GetComponentsInChildren<Interactuable3D>(true).First(i => i.Etiqueta == "Mirar la tele"));
         Poner(vista, "pixelTele", zona.center);
         Poner(vista, "tamanoTele", zona.size);
     }
@@ -109,7 +110,7 @@ public static partial class ConstruirPrueba3D
         var caja = cajon.transform.Find("Caja_Fosforos");
         var go = Parada("Collar_Cajon", cajon.transform, AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Cuco/collar.png"),
             caja.position + new Vector3(0.15f, -0.015f, -0.01f), 0.15f);
-        var it = Revisable(go, "Tomar el collar", new Vector2(-0.15f, 5.2f), null);
+        var it = Revisable(go, "Tomar el collar", LadoDelVelador, null);
         Poner(it, "sinLuz", true);
         UnityEventTools.AddPersistentListener(EventoDe(it), velador.TomarCollar);
         Poner(velador, "collar", collar);

@@ -96,6 +96,7 @@ namespace Terror.Prueba3D
             min = Vector2.Max(min, vista.min);
             max = Vector2.Min(max, vista.max);
             float k = lienzo.scaleFactor;
+            if (etiqueta.text != objeto.Etiqueta) etiqueta.text = objeto.Etiqueta;
             etiqueta.rectTransform.position = new Vector2((min.x + max.x) * 0.5f, Mathf.Max(min.y - Separacion * k, 30f * k));
         }
 

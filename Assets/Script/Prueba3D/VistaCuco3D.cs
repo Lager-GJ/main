@@ -20,6 +20,7 @@ namespace Terror.Prueba3D
         [SerializeField] private TextMeshPro mensajeEspejo;
         [SerializeField] private SpriteRenderer pantallaTele;
         [SerializeField] private Light luzTele;
+        [SerializeField] private Interactuable3D revisarTele;
         [SerializeField] private Vector2 pixelTele, tamanoTele;
         [SerializeField] private Sprite[] estatica;
         [SerializeField] private Sprite reflejo;
@@ -36,6 +37,7 @@ namespace Terror.Prueba3D
         private bool teleEncendida, asustando;
         private float proximoCuadro;
         private int cuadro;
+        private string[] textosTeleApagada;
 
         public int ParedActual => cambio.Actual;
         public bool Ocupada => cambio.Cambiando || camara.Enfocada;
@@ -102,7 +104,9 @@ namespace Terror.Prueba3D
             go.transform.position = posicion;
             var dibujo = go.AddComponent<SpriteRenderer>();
             dibujo.sprite = Resources.Load<Sprite>("Cuco/" + nombre);
-            dibujo.sharedMaterial = material;
+            // Su propia copia: compartiendo el material, el collar de Luis mostraba el dibujo de los
+            // ojos mientras estaban en pantalla (video del 24/12).
+            dibujo.material = new Material(material);
             if (dibujo.sprite != null && ancho > 0f)
                 go.transform.localScale = Vector3.one * (ancho * posicion.z / CamaraPared3D.Focal / dibujo.sprite.bounds.size.x);
             return dibujo;
@@ -145,6 +149,8 @@ namespace Terror.Prueba3D
             teleEncendida = encendida;
             pantallaTele.gameObject.SetActive(encendida);
             luzTele.enabled = encendida;
+            if (encendida) textosTeleApagada = revisarTele.CambiarTextos("Nadie la prendió... Solo hay ruido.");
+            else if (textosTeleApagada != null) revisarTele.CambiarTextos(textosTeleApagada);
         }
 
         private void MostrarEnTele(Sprite s)

@@ -42,6 +42,7 @@ namespace Terror.Prueba3D
         /// <summary>Clic en una puerta o un cajón. Con cerradura puesta, primero hay que abrirla.</summary>
         public void Tocar(PiezaQueAbre3D pieza)
         {
+            CartelNarrativa.Instancia.Callar(); // ya hizo clic: la ayuda no retrasa «está con llave»
             var cerradura = pieza.Cerradura;
             if (cerradura != null && !cerradura.Abierta) cerradura.Intentar();
             else pieza.Abierta = !pieza.Abierta;

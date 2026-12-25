@@ -433,6 +433,14 @@ namespace Terror.UI
             if (fuenteAudio != null) fuenteAudio.Stop();
         }
 
+        /// <summary>Corta la frase de ese dueño, si es la que está en pantalla.</summary>
+        public static void Soltar(Object quien)
+        {
+            if (instancia == null || instancia.dueno != quien) return;
+            instancia.hoverActivo = false;
+            instancia.visibleHasta = 0f;
+        }
+
         /// <summary>Hay un texto en pantalla.</summary>
         public bool Hablando => grupo != null && grupo.alpha > 0.01f;
 

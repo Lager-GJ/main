@@ -17,6 +17,9 @@ namespace Terror.Prueba3D
         /// <summary>Con cerradura, el primer clic la prueba (ArmarioPrueba3D).</summary>
         public Cerradura Cerradura => GetComponent<Cerradura>();
 
+        /// <summary>0 = cerrada, 1 = abierta del todo.</summary>
+        public float Avance => t;
+
         public void Abrir() => Abierta = true;
 
         /// <summary>Cuánto queda abierta aunque esté "cerrada" (0 a 1): el Cuco.</summary>

@@ -19,7 +19,7 @@ namespace Terror.Prueba3D
                 if (Time.timeScale == 0f) return true;
                 if (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState != GameState.Juego) return true;
                 var panel = PanelInspeccion.Instance;
-                return panel != null && (panel.EstaAbierto || panel.HayCapaAbierta);
+                return panel != null && (panel.EstaAbierto || panel.HayCapaAbierta || panel.CierreBloqueado); // CierreBloqueado: se abre la lata
             }
         }
 
