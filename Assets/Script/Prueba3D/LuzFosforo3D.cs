@@ -25,12 +25,15 @@ namespace Terror.Prueba3D
         private Vector3 lugar;
         private bool prendida;
 
+        /// <summary>Fuerza de la llama cuando no hay FosforoManager (el menú de inicio).</summary>
+        public float FuerzaFija { get; set; }
+
         private void Awake() => luz = GetComponent<Light>();
 
         private void LateUpdate()
         {
             var fm = FosforoManager.Instance;
-            float fuerza = fm != null ? fm.FuerzaLlama : 0f;
+            float fuerza = fm != null ? fm.FuerzaLlama : FuerzaFija;
             luz.enabled = fuerza > 0.001f;
             if (!luz.enabled) { prendida = false; return; }
 
@@ -42,9 +45,9 @@ namespace Terror.Prueba3D
             float suave = Preferencias.ReducirDestellos ? 0.25f : 1f;
             Vector3 ruido = new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f, 0f);
             transform.position = lugar + ruido * (2f * temblorLugar * suave);
-            float presencia = fm.FuerzaParpadeo * Mathf.PerlinNoise(Time.time * 12f, 0.37f); // como en el 2D
+            float presencia = fm == null ? 0f : fm.FuerzaParpadeo * Mathf.PerlinNoise(Time.time * 12f, 0.37f); // como en el 2D
             luz.intensity = intensidad * fuerza * (1f - temblorLuz * suave * Mathf.PerlinNoise(t, 9.1f)) * (1f - presencia);
-            luz.color = Color.Lerp(color, colorAlMorir, fm.RojezLlama);
+            luz.color = Color.Lerp(color, colorAlMorir, fm != null ? fm.RojezLlama : 0f);
         }
     }
 }

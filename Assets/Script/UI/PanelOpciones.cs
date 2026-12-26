@@ -28,17 +28,16 @@ namespace Terror.UI
     public class PanelOpciones : MonoBehaviour
     {
         // ---------- Colores y medidas (pantalla de referencia 1920×1080) ----------
-        private static readonly Color ColFondo = new Color(0f, 0f, 0f, 0.82f);
-        private static readonly Color ColVentana = new Color(0.065f, 0.055f, 0.05f, 0.98f);
-        private static readonly Color ColBorde = new Color(0.55f, 0.42f, 0.30f, 0.6f);
-        private static readonly Color ColTexto = new Color(0.93f, 0.89f, 0.81f, 1f);
-        private static readonly Color ColTenue = new Color(0.66f, 0.61f, 0.55f, 1f);
-        private static readonly Color ColAcento = new Color(0.93f, 0.52f, 0.22f, 1f);
+        private static readonly Color ColFondo = new Color(0f, 0f, 0f, 0.78f);
+        private static readonly Color ColBorde = new Color(0.12f, 0.11f, 0.09f, 0.45f);
+        private static readonly Color ColTexto = ArteUI.Tinta;
+        private static readonly Color ColTenue = new Color(0.33f, 0.30f, 0.27f, 1f);
+        private static readonly Color ColAcento = new Color(0.62f, 0.11f, 0.07f, 1f);
         private static readonly Color ColBoton = new Color(0.15f, 0.13f, 0.12f, 1f);
         private static readonly Color ColBotonActivo = new Color(0.42f, 0.13f, 0.08f, 1f);
-        private static readonly Color ColPista = new Color(0.25f, 0.22f, 0.20f, 1f);
+        private static readonly Color ColPista = new Color(0.55f, 0.53f, 0.50f, 1f);
 
-        private const float AnchoVentana = 1280f, AltoVentana = 860f;
+        private const float AnchoVentana = 1280f, AltoVentana = 860f, MargenPapel = 90f;
         private const float AltoFila = 90f;
         private const float XEtiqueta = -580f, AnchoEtiqueta = 560f;
         private const float XControl = 250f, AnchoControl = 520f;
@@ -168,19 +167,15 @@ namespace Terror.UI
             UIRuntime.Estirar(fondo.rectTransform);
             fondo.color = ColFondo;
 
-            var imgVentana = UIRuntime.NuevaImagen("Ventana", transform, Vector2.zero, new Vector2(AnchoVentana, AltoVentana), null);
-            imgVentana.color = ColVentana;
-            var borde = imgVentana.gameObject.AddComponent<Outline>();
-            borde.effectColor = ColBorde;
-            borde.effectDistance = new Vector2(2f, -2f);
+            var imgVentana = UIRuntime.NuevaImagen("Ventana", transform, Vector2.zero, 
+                new Vector2(AnchoVentana + MargenPapel * 2f, AltoVentana + MargenPapel * 2f), ArteUI.Papel());
+            imgVentana.type = Image.Type.Sliced; // la misma hoja que la bolsa y la pausa
             ventana = imgVentana.rectTransform;
 
-            var titulo = Texto("Titulo", ventana, new Vector2(0f, 370f), new Vector2(800f, 80f), 58f, "OPCIONES");
-            titulo.fontStyle = FontStyles.Bold;
-            titulo.characterSpacing = 8f;
+            var titulo = Texto("Titulo", ventana, new Vector2(0f, 370f), new Vector2(800f, 80f), 64f, "Opciones");
 
             // Pestañas.
-            string[] nombres = { "AUDIO", "IMAGEN", "CONTROLES", "ACCESIBILIDAD" };
+            string[] nombres = { "Audio", "Imagen", "Controles", "Accesibilidad" };
             const float anchoPestana = 290f, separacion = 12f;
             float x0 = -(anchoPestana * 4 + separacion * 3) * 0.5f + anchoPestana * 0.5f;
             for (int i = 0; i < 4; i++)
@@ -220,7 +215,11 @@ namespace Terror.UI
                 Destroy(contenido.GetChild(i).gameObject);
 
             foreach (var par in botonesPestana)
+            {
                 Pintar(par.Value, par.Key == p ? ColBotonActivo : ColBoton);
+                // En papel, el dibujo de "activo" casi no se distingue del otro.
+                par.Value.GetComponentInChildren<TextMeshProUGUI>().fontStyle = par.Key == p ? FontStyles.Underline : FontStyles.Normal;
+            }
 
             float y = 210f;
             switch (p)
@@ -604,7 +603,7 @@ namespace Terror.UI
             areaManija.offsetMax = new Vector2(-14f, 0f);
             var manija = UIRuntime.NuevaImagen("Manija", areaManija, Vector2.zero, new Vector2(30f, 0f), spriteCirculo);
             manija.preserveAspect = true;
-            manija.color = Color.white;
+            manija.color = ColTexto;
 
             var s = raiz.gameObject.AddComponent<Slider>();
             s.fillRect = relleno.rectTransform;
@@ -616,7 +615,7 @@ namespace Terror.UI
             var c = s.colors;
             c.highlightedColor = ColAcento;
             c.selectedColor = ColAcento;
-            c.pressedColor = new Color(1f, 0.8f, 0.6f, 1f);
+            c.pressedColor = ColAcento;
             s.colors = c;
             return s;
         }
@@ -637,7 +636,7 @@ namespace Terror.UI
         }
 
         // La fuente del juego (IM Fell) si hay algún texto que la use en la escena; si no, la de TMP.
-        private static TMP_FontAsset BuscarFuente()
+        internal static TMP_FontAsset BuscarFuente()
         {
             TMP_FontAsset cualquiera = null;
             foreach (var t in FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))

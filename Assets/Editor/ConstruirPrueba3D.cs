@@ -78,11 +78,7 @@ public static partial class ConstruirPrueba3D
         EditorSceneManager.SetActiveScene(escena);
         T Del<T>() where T : Component => juego.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<T>(true)).First();
 
-        RenderSettings.ambientMode = AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.16f, 0.18f, 0.24f);
-        RenderSettings.skybox = null;
-        RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
-
+        AmbienteDelCuarto();
         fuente = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Recursos/IMFellEnglish-Regular SDF.asset");
         var pared1 = Pared1();
         var pared2 = Pared2();
@@ -132,7 +128,8 @@ public static partial class ConstruirPrueba3D
         luz.shadowStrength = 0.92f;
         luz.shadowNearPlane = 0.1f;
         Poner(goLuz.AddComponent<UniversalAdditionalLightData>(), "m_AdditionalLightsShadowResolutionTier", 1); // media
-        Poner(goLuz.AddComponent<LuzFosforo3D>(), "punta", punta);
+        var llama = goLuz.AddComponent<LuzFosforo3D>();
+        Poner(llama, "punta", punta);
         Poner(new GameObject("Medidor").AddComponent<MedidorPrueba3D>(), "luz", luz);
 
         // Las mallas van a un solo archivo.
@@ -146,8 +143,17 @@ public static partial class ConstruirPrueba3D
         Cuco(juego, pared1, pared3, pared4, armario);
         EditorSceneManager.CloseScene(juego, true);
         EditorSceneManager.SaveScene(escena, Escena);
+        Menu(pared1, luis, llama, camara);
         AssetDatabase.SaveAssets();
         Debug.Log($"[Prueba3D] Escena lista: {Escena}, {mallas.Count} mallas.");
+    }
+
+    private static void AmbienteDelCuarto()
+    {
+        RenderSettings.ambientMode = AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.16f, 0.18f, 0.24f);
+        RenderSettings.skybox = null;
+        RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
     }
 
     // ---------- Render ----------

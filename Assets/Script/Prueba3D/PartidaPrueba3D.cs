@@ -28,7 +28,7 @@ namespace Terror.Prueba3D
 
         private TutorialSecuencial tutorial;
 
-        /// <summary>Se reintenta: se empieza con la caja en la mano, sin cajón ni tutorial.</summary>
+        /// <summary>Luis ya tiene la caja (también al reintentar: se empieza con ella, sin cajón ni tutorial).</summary>
         public bool YaTieneFosforos { get; private set; }
 
         private System.Collections.IEnumerator Start()
@@ -42,13 +42,13 @@ namespace Terror.Prueba3D
                 yield break; // los entrega el velador
             }
             InicioCuarto.OmitirTutorial = false;
-            YaTieneFosforos = true;
             if (tutorial != null) tutorial.Omitir();
             EntregarFosforos();
         }
 
         public void EntregarFosforos()
         {
+            YaTieneFosforos = true;
             if (fosforos != null) fosforos.Recoger();
             if (tutorial != null) tutorial.SinPrimerPlanoInicial(); // después: recoger lo reinicia
             FosforoManager.Instance?.HabilitarEncendido(true);

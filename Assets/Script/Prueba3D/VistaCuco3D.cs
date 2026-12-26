@@ -30,7 +30,7 @@ namespace Terror.Prueba3D
         // Lo más oscuro de cada pared, para que los ojos se noten.
         private static readonly Vector2[] LugarOjos =
         {
-            new Vector2(175f, 236f), new Vector2(307f, 171f), new Vector2(164f, 229f), new Vector2(921f, 214f),
+            new Vector2(175f, 236f), new Vector2(307f, 171f), new Vector2(164f, 229f), new Vector2(850f, 214f),
         };
 
         // Dónde se queda la sombra: la cortina, sobre la silla y la pared vacía bajo las repisas.

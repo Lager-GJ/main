@@ -231,3 +231,18 @@ tapa. El objetivo dice «recoge la llave» mientras tanto. Falta el sonido de la
 - **Espejo:** con «TE VEO» escrito, Luis lo lee.
 - **«FREGASTE»:** «Intentar de nuevo» y «Menú principal» a los lados, con la letra del juego; ya no
   tapan los colmillos y la flecha sin texto desapareció.
+
+## Menús nuevos (26/12)
+
+- **Inicio (`Intro.unity`):** de fondo, una copia de la pared 1 en 3D con Luis y su fósforo; la cámara
+  se mueve apenas con el mouse. Cada 7 a 13 segundos la llama casi se apaga y se ven los ojos del Cuco.
+  Botones en columna: Jugar, Cuartos, Opciones, Créditos y Salir (este no sale en la web).
+  La escena la arma el mismo constructor del cuarto (`ConstruirPrueba3D.Menu.cs`), que **borra lo que
+  haya en ella** salvo `Audio` y `EventSystem`. Los botones están en `MenuInicio.cs`.
+- **Pausa (`HojaPausa.cs`):** una hoja de papel con el objetivo actual y Continuar, Opciones, Empezar de
+  nuevo y Menú principal. Los dos últimos preguntan antes, porque se pierde lo hecho en el cuarto.
+  «Empezar de nuevo» ya no repite el tutorial si Luis tenía los fósforos.
+- **Opciones:** las mismas de siempre, ahora sobre papel y con la pestaña elegida subrayada.
+- Los ojos del Cuco en la pared 4 se corrieron: con Luis a la izquierda, uno quedaba cortado.
+- **Por decidir:** con el brillo de fábrica (0), a oscuras las paredes 2, 3 y 4 casi no se ven y la sombra
+  de los cuernos apenas se distingue. Las capturas anteriores se hicieron con brillo +90.

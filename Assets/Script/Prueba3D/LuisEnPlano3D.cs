@@ -26,6 +26,9 @@ namespace Terror.Prueba3D
         private CollarCuarzo collar;
         private SpriteRenderer dibujoCollar;
 
+        /// <summary>Fuerza de la llama cuando no hay FosforoManager (el menú de inicio).</summary>
+        public float FuerzaFija { get; set; }
+
         private void Awake()
         {
             bloque = new MaterialPropertyBlock();
@@ -57,7 +60,7 @@ namespace Terror.Prueba3D
             if (!dibujo.enabled) return;
 
             var fm = FosforoManager.Instance;
-            float destino = Mathf.Lerp(brilloAOscuras, brilloConLuz, fm != null ? fm.FuerzaLlama : 0f);
+            float destino = Mathf.Lerp(brilloAOscuras, brilloConLuz, fm != null ? fm.FuerzaLlama : FuerzaFija);
             brillo = Mathf.MoveTowards(brillo, destino, Time.deltaTime * 6f);
 
             Bounds b = origen.sprite.bounds;
