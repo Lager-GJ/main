@@ -15,6 +15,8 @@ namespace Terror
     {
         /// <summary>La pared que se está viendo (0 a 3).</summary>
         int ParedActual { get; }
+        /// <summary>Dónde sale la sombra de los cuernos; TodasLasParedes = en la que se esté viendo.</summary>
+        int ParedDeLaSombra { get; }
         /// <summary>A mitad de un cambio de pared o con la cámara acercada: no mostrar nada.</summary>
         bool Ocupada { get; }
         void Ojos(int pared);
@@ -37,6 +39,7 @@ namespace Terror
     {
         private const float EsperaAntesDeMostrar = 0.9f;
         private const float CadaCuantoLlama = 7f;
+        public const int TodasLasParedes = -1; // todas menos la 1, que es demasiado oscura
 
         private IVistaCuco vista;
         private readonly List<(CambioCuco cambio, int pared)> cambios = new List<(CambioCuco, int)>();
@@ -82,7 +85,7 @@ namespace Terror
                 case 2:
                     Pedir(CambioCuco.TeleEncendida, 2);
                     Pedir(CambioCuco.FotoVolteada, 0);
-                    apariciones.Add((AparicionCuco.SombraCuernos, 1));
+                    apariciones.Add((AparicionCuco.SombraCuernos, vista.ParedDeLaSombra));
                     break;
                 case 3:
                     Pedir(CambioCuco.MensajeEspejo, 3);
@@ -139,13 +142,13 @@ namespace Terror
                 yield return null;
                 if (apariciones.Count == 0 || !SePuedeMostrar()) continue;
 
-                int i = apariciones.FindIndex(a => a.pared == ParedActual);
+                int i = apariciones.FindIndex(a => a.pared == ParedActual || (a.pared == TodasLasParedes && ParedActual != 0));
                 if (i >= 0)
                 {
                     var (aparicion, pared) = apariciones[i];
                     yield return new WaitForSeconds(EsperaAntesDeMostrar);
                     // Se pudo ir de la pared mientras tanto: se queda esperando.
-                    if (ParedActual != pared || !SePuedeMostrar() || !apariciones.Remove((aparicion, pared))) continue;
+                    if ((pared == TodasLasParedes ? ParedActual == 0 : ParedActual != pared) || !SePuedeMostrar() || !apariciones.Remove((aparicion, pared))) continue;
                     vista.Aparecer(aparicion);
                     paraLlamar = CadaCuantoLlama;
                     continue;

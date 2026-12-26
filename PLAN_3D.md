@@ -221,3 +221,13 @@ Al acertar la clave del neceser la llave ya no se guarda sola: cae del tocador, 
 piso hasta que se recoge con un clic (`LlaveQueCae` + `TomarPrueba3D`). El candado la suelta por
 `alSoltarLlave`; sin nada conectado hace lo de antes. Luis abre el neceser desde el lado y ya no lo
 tapa. El objetivo dice «recoge la llave» mientras tanto. Falta el sonido de la caída.
+
+## Arreglos del Cuco (video del 25/12)
+
+- **Derrota:** el Cuco sale entero y grande, corrido hacia el centro (Luis le tapaba la cara), con los
+  cuernos fuera de la pantalla; los fósforos, la bolsa y el objetivo se esconden mientras aparece.
+- **Sombra de los cuernos:** sale en la pared donde esté Luis ~1 s después del segundo fósforo, no solo
+  en la cortina. En la pared 1 no se distingue de lo oscura que es: espera a que cambie de pared.
+- **Espejo:** con «TE VEO» escrito, Luis lo lee.
+- **«FREGASTE»:** «Intentar de nuevo» y «Menú principal» a los lados, con la letra del juego; ya no
+  tapan los colmillos y la flecha sin texto desapareció.

@@ -48,6 +48,11 @@ public static partial class ConstruirPrueba3D
         TextosDelCuarto(Raiz("Inventario").GetComponent<Inventario>());
         AvisoDeMovimiento(interfaz.transform);
 
+        var derrota = Raiz("ManagerDerrota").GetComponentInChildren<PantallaDerrota>(true);
+        Poner(derrota, "fuente", fuente);
+        Poner(derrota, "posicionBoton", new Vector2(-470f, -440f)); // a los lados: en el centro tapaba los colmillos
+        Poner(derrota, "botonVolver", derrota.panelJumpscare.transform.Find("Volver").GetComponent<UnityEngine.UI.Button>());
+
         partida = new GameObject("Partida").AddComponent<PartidaPrueba3D>();
         Poner(partida, "fosforos", mesita.GetComponent<ObjetoRecogible>());
 

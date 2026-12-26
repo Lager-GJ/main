@@ -70,6 +70,7 @@ public static partial class ConstruirPrueba3D
         texto.color = new Color(0.85f, 0.1f, 0.08f, 1f);
         texto.gameObject.SetActive(false);
         Poner(vista, "mensajeEspejo", texto);
+        Poner(vista, "revisarEspejo", pared4.GetComponentsInChildren<Interactuable3D>(true).First(i => i.Etiqueta == "Mirar el espejo"));
 
         // La tele (pared 3): la estática y el reflejo del juego 2D.
         var tele = DelJuegoUno<TeleEmbrujada>();

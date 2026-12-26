@@ -4,6 +4,7 @@ using Terror; // GameStateManager y GameState
 using Terror.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using static Terror.UI.UIRuntime;
 
 /// <summary>
@@ -23,6 +24,10 @@ public class PantallaDerrota : MonoBehaviour
     [SerializeField] private string textoReintentar = "Intentar de nuevo";
     [Tooltip("Posición del botón en el panel (centro = 0,0; 1920×1080).")]
     [SerializeField] private Vector2 posicionBoton = new Vector2(0f, -360f);
+    [Tooltip("Opcional: el botón viejo de volver (la flecha). Se cambia por uno de papel que dice a dónde va.")]
+    [SerializeField] private Button botonVolver;
+    [SerializeField] private string textoVolver = "Menú principal";
+    [SerializeField] private Vector2 posicionVolver = new Vector2(470f, -440f);
     [Tooltip("Si se deja vacío, usa la fuente por defecto de TextMeshPro.")]
     [SerializeField] private TMP_FontAsset fuente;
 
@@ -47,6 +52,7 @@ public class PantallaDerrota : MonoBehaviour
     private void ManejarCambioEstado(GameState estado)
     {
         if (estado != GameState.Derrota || panelJumpscare == null) return;
+        if (botonVolver != null) botonVolver.gameObject.SetActive(false);
         panelJumpscare.SetActive(true);
         StartCoroutine(MostrarBoton());
     }
@@ -55,11 +61,18 @@ public class PantallaDerrota : MonoBehaviour
     {
         if (esperaBoton > 0f) yield return new WaitForSecondsRealtime(esperaBoton);
 
-        var marco = NuevaImagen("BotonReintentar", panelJumpscare.transform, posicionBoton, new Vector2(440f, 180f), null);
+        StartCoroutine(BotonDePapel("BotonReintentar", textoReintentar, posicionBoton, Reintentar));
+        if (botonVolver != null)
+            StartCoroutine(BotonDePapel("BotonMenu", textoVolver, posicionVolver, () => botonVolver.onClick.Invoke()));
+    }
+
+    private IEnumerator BotonDePapel(string nombre, string texto, Vector2 posicion, System.Action alTocar)
+    {
+        var marco = NuevaImagen(nombre, panelJumpscare.transform, posicion, new Vector2(440f, 180f), null);
         ArteUI.PonerPapel(marco); // botón de papel: hover y presionado vienen del arte
-        BotonPlano(marco.gameObject, Reintentar);
+        BotonPlano(marco.gameObject, alTocar);
         var t = NuevoTexto("Texto", marco.transform, Vector2.zero, new Vector2(380f, 120f), 44f, FontStyles.Normal, fuente);
-        t.text = textoReintentar;
+        t.text = texto;
         t.color = ArteUI.Tinta;
 
         var grupo = marco.gameObject.AddComponent<CanvasGroup>();

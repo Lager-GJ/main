@@ -20,7 +20,7 @@ namespace Terror.Prueba3D
         [SerializeField] private TextMeshPro mensajeEspejo;
         [SerializeField] private SpriteRenderer pantallaTele;
         [SerializeField] private Light luzTele;
-        [SerializeField] private Interactuable3D revisarTele;
+        [SerializeField] private Interactuable3D revisarTele, revisarEspejo;
         [SerializeField] private Vector2 pixelTele, tamanoTele;
         [SerializeField] private Sprite[] estatica;
         [SerializeField] private Sprite reflejo;
@@ -33,6 +33,13 @@ namespace Terror.Prueba3D
             new Vector2(175f, 236f), new Vector2(307f, 171f), new Vector2(164f, 229f), new Vector2(921f, 214f),
         };
 
+        // Dónde se queda la sombra: la cortina, sobre la silla y la pared vacía bajo las repisas.
+        // La pared 1 es tan oscura que ahí no se vería (AparicionesCuco la saltea).
+        private static readonly Vector2[] LugarSombra =
+        {
+            new Vector2(480f, 150f), new Vector2(411f, 189f), new Vector2(480f, 150f), new Vector2(165f, 310f),
+        };
+
         private AudioSource audioFuente;
         private bool teleEncendida, asustando;
         private float proximoCuadro;
@@ -40,6 +47,7 @@ namespace Terror.Prueba3D
         private string[] textosTeleApagada;
 
         public int ParedActual => cambio.Actual;
+        public int ParedDeLaSombra => AparicionesCuco.TodasLasParedes; // esperando la cortina salía muy tarde
         public bool Ocupada => cambio.Cambiando || camara.Enfocada;
 
         private void Awake()
@@ -63,7 +71,10 @@ namespace Terror.Prueba3D
             {
                 case CambioCuco.ArmarioAbierto: puertaArmario.Entornada = 0.3f; break;
                 case CambioCuco.FotoVolteada: fotoVolteada.SetActive(true); break;
-                case CambioCuco.MensajeEspejo: mensajeEspejo.gameObject.SetActive(true); break;
+                case CambioCuco.MensajeEspejo:
+                    mensajeEspejo.gameObject.SetActive(true);
+                    revisarEspejo.CambiarTextos("«TE VEO»... Eso no estaba ahí.", "No quiero mirar atrás.");
+                    break;
                 case CambioCuco.TeleEncendida: EncenderTele(true); break;
             }
         }
@@ -80,18 +91,48 @@ namespace Terror.Prueba3D
 
         public void Llamar(int lado) => Sonar(Pasos, 0.85f * lado, 0.7f);
 
-        // Entero, grande, asomando detrás de Luis.
+        // Entero y enorme, detrás de Luis pero corrido hacia el centro: antes Luis le tapaba la cara.
+        // Los cuernos salen por arriba de la pantalla, así no se ve dónde termina el dibujo.
         public void Completo()
         {
-            float z = luis.position.z + 0.05f;
+            const float ancho = 760f, caraDesdeElCentro = -34f, separacion = 170f; // píxeles del dibujo
+            float z = luis.position.z + 0.05f, metros = z / CamaraPared3D.Focal;
+            float luisX = CamaraPared3D.FugaX + luis.position.x / metros;
+            float centro = luisX + (luisX < 500f ? separacion : -separacion) - caraDesdeElCentro;
+
             var cuco = Nuevo("completo", Vector3.zero, 0f);
             Vector2 dibujo = cuco.sprite.bounds.size;
-            float ancho = 457f * z / CamaraPared3D.Focal, escala = ancho / dibujo.x;
-            cuco.transform.localScale = Vector3.one * escala;
-            float medio = 2.6f - ancho * 0.5f;
-            cuco.transform.position = new Vector3(Mathf.Clamp(luis.position.x, -medio, medio),
-                luis.position.y + dibujo.y * escala * 0.3f, z);
-            StartCoroutine(Fundir(cuco, 0f, 1f, 0.6f));
+            float escala = ancho * metros / dibujo.x, alto = ancho * dibujo.y / dibujo.x;
+            cuco.transform.position = CamaraPared3D.Punto(centro, alto * 0.5f - 4f, z);
+            CartelNarrativa.Instancia.Callar();
+            StartCoroutine(Fundir(cuco, 0f, 1f, 0.5f));
+            StartCoroutine(Acercarse(cuco.transform, escala));
+            StartCoroutine(EsconderInterfaz());
+        }
+
+        private static IEnumerator Acercarse(Transform cuco, float escala)
+        {
+            for (float t = 0f; ; t += Time.deltaTime)
+            {
+                cuco.localScale = Vector3.one * (escala * Mathf.Lerp(1f, 1.08f, t / 1.5f));
+                yield return null;
+            }
+        }
+
+        // Fósforos, bolsa y objetivo se van mientras aparece; vuelven con la pantalla de derrota,
+        // que está en el mismo lienzo y los tapa.
+        private static IEnumerator EsconderInterfaz()
+        {
+            var fin = FindFirstObjectByType<PantallaDerrota>(FindObjectsInactive.Include);
+            if (fin == null || fin.panelJumpscare == null) yield break;
+            var lienzo = fin.panelJumpscare.GetComponentInParent<Canvas>(true).rootCanvas.gameObject;
+            var grupo = lienzo.TryGetComponent<CanvasGroup>(out var g) ? g : lienzo.AddComponent<CanvasGroup>();
+            while (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState == GameState.Juego)
+            {
+                grupo.alpha = Mathf.MoveTowards(grupo.alpha, 0f, Time.unscaledDeltaTime / 0.25f);
+                yield return null;
+            }
+            grupo.alpha = 1f;
         }
 
         private AudioClip Pasos => PresenciaManager.Instance != null ? PresenciaManager.Instance.SonidoPasos : null;
@@ -125,11 +166,12 @@ namespace Terror.Prueba3D
             Destroy(ojos.gameObject);
         }
 
-        // La sombra de los cuernos sube sobre la cortina (pared 2), se queda y se retira.
+        // La sombra de los cuernos sube por la pared que Luis está mirando, se queda y se retira.
         private IEnumerator CruzarSombra()
         {
             const float z = 5.7f;
-            Vector3 desde = CamaraPared3D.Punto(357f, 279f, z), hasta = CamaraPared3D.Punto(411f, 189f, z);
+            Vector2 lugar = LugarSombra[Mathf.Clamp(cambio.Actual, 0, LugarSombra.Length - 1)];
+            Vector3 desde = CamaraPared3D.Punto(lugar.x - 54f, lugar.y + 90f, z), hasta = CamaraPared3D.Punto(lugar.x, lugar.y, z);
             var sombra = Nuevo("sombra", new Vector3(desde.x, desde.y, z), 236f);
             Sonar(Pasos, 0f, 0.9f);
             for (float t = 0f; t < 1.2f; t += Time.deltaTime)

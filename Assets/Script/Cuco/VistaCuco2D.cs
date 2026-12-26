@@ -54,6 +54,7 @@ namespace Terror
         }
 
         public int ParedActual => ParedesCuarto.Instance != null ? ParedesCuarto.Instance.ParedActual : 0;
+        public int ParedDeLaSombra => 1; // la cortina
 
         public bool Ocupada =>
             (ParedesCuarto.Instance != null && ParedesCuarto.Instance.Cambiando)
