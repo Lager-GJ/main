@@ -128,8 +128,19 @@ public static partial class ConstruirPrueba3D
         var cuadros = new GameObject("Neceser_Cuadros");
         cuadros.transform.SetParent(pared2.transform, false);
         Recorte("Neceser_Dibujo", cuadros.transform, M(836, 411, 924, 411, 924, 436, 836, 436), ZTocador - 0.01f);
-        var candado = Revisable(cuadros, "Abrir el neceser", new Vector2(0.55f, 5.25f), null);
+        var candado = Revisable(cuadros, "Abrir el neceser", new Vector2(0.2f, 5.25f), null); // al lado: no tapa el neceser
         UnityEventTools.AddPersistentListener(EventoDe(candado), neceser.Mostrar);
+
+        // Al acertar, la llave cae al piso y se recoge con un clic.
+        var llave = LlaveEnElPiso(pared2.transform, new Vector3(0.5f, 0.008f, 4.8f), 0.6f, 62f);
+        var cae = llave.AddComponent<LlaveQueCae>();
+        Poner(cae, "salida", C.Punto(628f, 302f, ZTocador - 0.06f));
+        Guardable(llave, "Recoger la llave", new Vector2(0.1f, 5f), "llave_armario", "La llave del armario. Abre el cajón de arriba.");
+        llave.SetActive(false);
+        Poner(neceser, "textoAcierto", "¡Clic! El neceser se abrió... Algo cayó al piso.");
+        var alSoltar = (UnityEngine.Events.UnityEvent)typeof(CandadoNumerico)
+            .GetField("alSoltarLlave", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(neceser);
+        UnityEventTools.AddPersistentListener(alSoltar, cae.Caer);
 
         // Cajón de arriba del armario, con llave, y la lata adentro.
         var pieza = armario.GetComponentsInChildren<PiezaQueAbre3D>(true).First(p => p.name == "Cajon_Arriba");
@@ -149,6 +160,21 @@ public static partial class ConstruirPrueba3D
         var lata3D = lata.AddComponent<LataPrueba3D>();
         Poner(lata3D, "lataEnPantalla", lataDelJuego);
         Poner(lata3D, "chiste", chisteLata);
+    }
+
+    // Acostada en el piso, girada para que no quede derecha. Es fina: la zona del clic es más grande.
+    private static GameObject LlaveEnElPiso(Transform padre, Vector3 centro, float lado, float giro)
+    {
+        Vector3 Esquina(float x, float z) => centro + Quaternion.Euler(0f, giro, 0f) * new Vector3(x, 0f, z) * (lado * 0.5f);
+        var go = Lamina("Llave_Piso", padre, Recurso<Texture2D>("Acertijos/Llave.png"),
+            Esquina(-1f, 1f), Esquina(1f, 1f), Esquina(1f, -1f), Esquina(-1f, -1f));
+        var mat = go.GetComponent<MeshRenderer>().sharedMaterial;
+        mat.SetColor("_BaseColor", new Color(1.7f, 1.45f, 0.85f)); // dorada: gris se perdía en la madera
+        EditorUtility.SetDirty(mat);
+        var zona = go.GetComponent<BoxCollider>();
+        zona.center = new Vector3(0f, 0.04f, 0f);
+        zona.size = new Vector3(lado, 0.08f, lado * 0.7f);
+        return go;
     }
 
     // collider.bounds todavía no está al día en un objeto recién armado.

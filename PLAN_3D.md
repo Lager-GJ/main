@@ -214,3 +214,10 @@ Ganó en ~4:20, pero con unas 5 ayudas de quien estaba al lado. Lo que se corrig
 
 Comprobado con una partida automática hasta la victoria y capturas. Falta jugarlo a mano, con sonido, y
 otra prueba con alguien nuevo **sin ayudarle**.
+
+## La llave cae al piso (25/12, pedido de David)
+
+Al acertar la clave del neceser la llave ya no se guarda sola: cae del tocador, rebota y queda en el
+piso hasta que se recoge con un clic (`LlaveQueCae` + `TomarPrueba3D`). El candado la suelta por
+`alSoltarLlave`; sin nada conectado hace lo de antes. Luis abre el neceser desde el lado y ya no lo
+tapa. El objetivo dice «recoge la llave» mientras tanto. Falta el sonido de la caída.
