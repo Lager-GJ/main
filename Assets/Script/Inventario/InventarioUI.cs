@@ -157,6 +157,7 @@ namespace Terror
         {
             if (panel == null || Abierto) return;
             Rearmar();
+            CartelNarrativa.Instancia.Callar(); // la hoja tapaba a medias lo que se estaba leyendo
             panel.transform.SetAsLastSibling();
             if (tarjeta != null) tarjeta.transform.SetAsLastSibling();
             panel.SetActive(true);

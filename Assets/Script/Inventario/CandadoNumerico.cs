@@ -110,6 +110,10 @@ namespace Terror
         public bool Abierto => abierto;
 
         private bool Visible => panel != null && panel.activeSelf;
+
+        private static CandadoNumerico ultimo;
+        /// <summary>La hoja del candado está en pantalla: los textos de abajo esperan a que se vaya.</summary>
+        public static bool HojaALaVista => ultimo != null && ultimo.entregaDirecta && ultimo.Visible;
         private bool EnCuarto => contenedorMundo != null;
 
         // En el Input System las teclas de números no van en orden (Digit0 está después de Digit9).
@@ -154,6 +158,8 @@ namespace Terror
 
             Construir();
             ActualizarVista();
+            ultimo = this;
+            if (entregaDirecta) CartelNarrativa.Instancia.Callar();
             pi.Mostrar(panel, origenEnElCuarto != null ? origenEnElCuarto : transform);
 
             if (abierto && llaveTomada) Decir(textoVacio);

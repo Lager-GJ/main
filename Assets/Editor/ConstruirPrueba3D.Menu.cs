@@ -76,6 +76,8 @@ public static partial class ConstruirPrueba3D
         var inicio = lienzo.AddComponent<MenuInicio>();
         Poner(inicio, "fuente", fuente);
         Poner(inicio, "logo", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Recursos/Game_logo.png"));
+        Poner(inicio, "candado", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Recursos/Niveles/Candado.png"));
+        Poner(inicio, "catalogo", AssetDatabase.LoadAssetAtPath<CatalogoLeyendas>("Assets/Datos/CatalogoLeyendas.asset"));
         Poner(inicio, "luz", luz);
         Poner(inicio, "luis", luisEnPlano);
         Poner(inicio, "vaiven", vaiven);

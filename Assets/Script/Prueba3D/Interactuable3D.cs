@@ -25,7 +25,7 @@ namespace Terror.Prueba3D
         [SerializeField] private TMP_FontAsset fuente;
         [SerializeField] private UnityEvent alRevisar;
         [Tooltip("Color del objeto marcado (se multiplica por el dibujo).")]
-        [SerializeField] private Color colorMarcado = new Color(1.55f, 1.4f, 1.12f, 1f);
+        [SerializeField] private Color colorMarcado = new Color(1.3f, 1.22f, 1.08f, 1f);
 
         [Tooltip("Se puede tocar sin fósforo (el velador antes de tener la caja).")]
         [SerializeField] private bool sinLuz;

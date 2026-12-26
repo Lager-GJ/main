@@ -80,14 +80,7 @@ namespace Terror.UI
         private void Construir()
         {
             fuente = PanelOpciones.BuscarFuente();
-            var canvas = gameObject.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 850; // encima del juego y debajo de Opciones
-            var escalador = gameObject.AddComponent<CanvasScaler>();
-            escalador.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escalador.referenceResolution = new Vector2(1920f, 1080f);
-            escalador.matchWidthOrHeight = 0.5f;
-            gameObject.AddComponent<GraphicRaycaster>();
+            UIRuntime.Lienzo(gameObject, 850); // encima del juego y debajo de Opciones
 
             var fondo = UIRuntime.NuevaImagen("Fondo", transform, Vector2.zero, Vector2.zero, null);
             UIRuntime.Estirar(fondo.rectTransform);

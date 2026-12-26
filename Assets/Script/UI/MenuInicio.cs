@@ -21,7 +21,8 @@ namespace Terror.UI
     public class MenuInicio : MonoBehaviour
     {
         [SerializeField] private TMP_FontAsset fuente;
-        [SerializeField] private Sprite logo;
+        [SerializeField] private Sprite logo, candado;
+        [SerializeField] private CatalogoLeyendas catalogo;
         [SerializeField] private LuzFosforo3D luz;
         [SerializeField] private LuisEnPlano3D luis;
         [Tooltip("Lo que sigue la cámara: se mueve despacio y un poco con el mouse, para que se note la profundidad.")]
@@ -119,8 +120,8 @@ namespace Terror.UI
             botones = columna.gameObject.AddComponent<CanvasGroup>();
 
             float y = 110f;
-            primero = Boton(columna, ref y, "Jugar", () => StartCoroutine(Jugar()));
-            Boton(columna, ref y, "Cuartos", () => StartCoroutine(Ir("Nivel", 0.3f)));
+            primero = Boton(columna, ref y, "Jugar", () => StartCoroutine(Jugar("Historia")));
+            Boton(columna, ref y, "Cuartos", AbrirCuartos);
             Boton(columna, ref y, "Opciones", AbrirOpciones);
             Boton(columna, ref y, "Créditos", () => StartCoroutine(Ir("CreditosPan", 0.3f)));
 #if !UNITY_WEBGL || UNITY_EDITOR
@@ -156,13 +157,20 @@ namespace Terror.UI
             PanelOpciones.Abrir(() => { if (!saliendo) botones.interactable = true; });
         }
 
+        private void AbrirCuartos()
+        {
+            botones.interactable = false;
+            HojaCuartos.Abrir(catalogo, fuente, candado, escena => StartCoroutine(Jugar(escena)),
+                () => { if (!saliendo) botones.interactable = true; });
+        }
+
         // ---------- Salir del menú ----------
 
         // Se apaga el fósforo y empieza la historia.
-        private IEnumerator Jugar()
+        private IEnumerator Jugar(string escena)
         {
             if (saliendo) yield break;
-            StartCoroutine(Ir("Historia", 1f));
+            StartCoroutine(Ir(escena, 1f));
             for (; ; ) { llama = Mathf.MoveTowards(llama, 0f, Time.deltaTime * 2.5f); yield return null; }
         }
 

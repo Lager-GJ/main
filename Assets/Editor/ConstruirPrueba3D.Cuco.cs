@@ -45,6 +45,11 @@ public static partial class ConstruirPrueba3D
         Poner(vista, "puertaArmario",
             armario.GetComponentsInChildren<PiezaQueAbre3D>(true).First(p => p.name == "Puerta_Derecha"));
 
+        // «Algo camina en el cuarto...» lo dice la vista junto con la sombra.
+        var presencia = new SerializedObject(Object.FindFirstObjectByType<EfectosPresencia>(FindObjectsInactive.Include));
+        presencia.FindProperty("niveles").GetArrayElementAtIndex(1).FindPropertyRelative("pensamiento").stringValue = "";
+        presencia.ApplyModifiedPropertiesWithoutUndo();
+
         // La foto familiar, dada vuelta (pared 1).
         const float zf = 5.985f;
         var foto = Lamina("Foto_Volteada", pared1.transform, AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Cuco/foto_volteada.png"),

@@ -151,7 +151,7 @@ public static partial class ConstruirPrueba3D
     private static void AmbienteDelCuarto()
     {
         RenderSettings.ambientMode = AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.16f, 0.18f, 0.24f);
+        RenderSettings.ambientLight = new Color(0.32f, 0.36f, 0.48f);
         RenderSettings.skybox = null;
         RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
     }

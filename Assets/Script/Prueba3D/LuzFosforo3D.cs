@@ -14,7 +14,7 @@ namespace Terror.Prueba3D
         [SerializeField] private Transform punta;
         [Tooltip("Desde la punta: hacia la cámara y un poco arriba. Más cerca de Luis = su sombra y las de los objetos más grandes.")]
         [SerializeField] private Vector3 desdeLaPunta = new Vector3(0f, 0.25f, -0.5f);
-        [SerializeField] private float intensidad = 9f;
+        [SerializeField] private float intensidad = 11f;
         [SerializeField] private Color color = new Color(1f, 0.72f, 0.42f);
         [SerializeField] private Color colorAlMorir = new Color(1f, 0.55f, 0.3f);
         [SerializeField, Range(0f, 0.5f)] private float temblorLuz = 0.12f;

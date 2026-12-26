@@ -368,8 +368,8 @@ namespace Terror.UI
         private const int MaximoEnFila = 3;
 
         // Un mensaje con tiempo de otro dueño que todavía no se terminó de leer.
-        private static bool TarjetaAbierta =>
-            TarjetaLectura.Instance != null && TarjetaLectura.Instance.isActiveAndEnabled;
+        private static bool TarjetaAbierta => CandadoNumerico.HojaALaVista ||
+            (TarjetaLectura.Instance != null && TarjetaLectura.Instance.isActiveAndEnabled);
 
         private bool OcupadoPorOtro(Object quien) =>
             dueno != null && dueno != quien && Time.unscaledTime < visibleHasta - 0.4f;

@@ -17,7 +17,7 @@ MonoBehaviour:
   leyenda: 
   descripcion:
   teaser:
-  portada: {fileID: 21300000, guid: ab7bb39ce4b54dc3abde0a92749fe9f7, type: 3}
+  portada: {fileID: 21300000, guid: e6e8b5ce7bd34b9d9137b5ab88847ecc, type: 3}
   fondo: {fileID: 3994269146290051921, guid: ee824e8738d1a8f4290a486c4aa67427, type: 3}
   nombreEscena: Historia
   desbloqueadaPorDefecto: 1

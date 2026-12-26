@@ -13,16 +13,18 @@ namespace Terror.Prueba3D
         [SerializeField] private MeshRenderer dibujo;
         [SerializeField] private MeshRenderer sombra;
         [SerializeField] private CamaraPared3D camara;
-        [SerializeField, Range(0f, 1f)] private float brilloAOscuras = 0.12f;
+        [SerializeField, Range(0f, 1f)] private float brilloAOscuras = 0.2f;
         [SerializeField, Range(0f, 2f)] private float brilloConLuz = 1f;
         [Tooltip("Tono de Luis con el fósforo encendido: cálido, como el cuarto.")]
         [SerializeField] private Color tonoConLuz = new Color(1f, 0.8f, 0.58f);
+        [Tooltip("Tono de Luis cuando la llama se muere: rojizo, como el cuarto.")]
+        [SerializeField] private Color tonoAlMorir = new Color(1f, 0.55f, 0.36f);
         [Tooltip("Tono de Luis a oscuras.")]
         [SerializeField] private Color tonoAOscuras = new Color(0.85f, 0.9f, 1f);
 
         private static readonly int Mapa = Shader.PropertyToID("_BaseMap"), Tinte = Shader.PropertyToID("_BaseColor");
         private MaterialPropertyBlock bloque;
-        private float brillo;
+        private float brillo, calor;
         private CollarCuarzo collar;
         private SpriteRenderer dibujoCollar;
 
@@ -60,14 +62,18 @@ namespace Terror.Prueba3D
             if (!dibujo.enabled) return;
 
             var fm = FosforoManager.Instance;
-            float destino = Mathf.Lerp(brilloAOscuras, brilloConLuz, fm != null ? fm.FuerzaLlama : FuerzaFija);
+            float fuerza = fm != null ? fm.FuerzaLlama : FuerzaFija;
+            float destino = Mathf.Lerp(brilloAOscuras, brilloConLuz, fuerza);
             brillo = Mathf.MoveTowards(brillo, destino, Time.deltaTime * 6f);
 
             Bounds b = origen.sprite.bounds;
             dibujo.transform.localPosition = sombra.transform.localPosition = b.center;
             dibujo.transform.localScale = sombra.transform.localScale = new Vector3(b.size.x, b.size.y, 1f);
             bloque.SetTexture(Mapa, origen.sprite.texture);
-            Color tono = Color.Lerp(tonoAOscuras, tonoConLuz, Mathf.InverseLerp(brilloAOscuras, brilloConLuz, brillo)) * brillo;
+            // Mientras haya llama, Luis toma su color; el tono frío es solo para la oscuridad.
+            Color llama = Color.Lerp(tonoConLuz, tonoAlMorir, fm != null ? fm.RojezLlama : 0f);
+            calor = Mathf.MoveTowards(calor, Mathf.Clamp01(fuerza / 0.15f), Time.deltaTime * 6f);
+            Color tono = Color.Lerp(tonoAOscuras, llama, calor) * brillo;
             tono.a = 1f;
             bloque.SetColor(Tinte, tono);
             dibujo.SetPropertyBlock(bloque);

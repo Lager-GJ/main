@@ -244,5 +244,16 @@ tapa. El objetivo dice «recoge la llave» mientras tanto. Falta el sonido de la
   «Empezar de nuevo» ya no repite el tutorial si Luis tenía los fósforos.
 - **Opciones:** las mismas de siempre, ahora sobre papel y con la pestaña elegida subrayada.
 - Los ojos del Cuco en la pared 4 se corrieron: con Luis a la izquierda, uno quedaba cortado.
-- **Por decidir:** con el brillo de fábrica (0), a oscuras las paredes 2, 3 y 4 casi no se ven y la sombra
-  de los cuernos apenas se distingue. Las capturas anteriores se hicieron con brillo +90.
+
+## Arreglos del video del 26/12
+
+- **Cuartos:** ya no es la escena `Nivel` sino una hoja de papel sobre el menú (`HojaCuartos.cs`). Un cuarto
+  sin `nombreEscena` dice «Próximamente»: por eso se vació el de El patio de la procesión, que llevaba al
+  provisional. Cuando el cuarto 2 esté hecho, se escribe su escena en `Leyenda_L4_PatioDeLaProcesion`.
+  `Nivel.unity` y `Cuarto2.unity` siguen en el proyecto, pero desde el menú no se llega a ellas.
+- **Sombra de los cuernos:** una luz fría aclara la pared mientras está, dura un segundo más y «Algo camina
+  en el cuarto...» sale a la vez.
+- **Textos:** se callan al abrir la bolsa o el neceser, y esperan a que se cierre la hoja del neceser.
+- **Luis** toma el color de la llama también cuando se pone roja.
+- **Luz de fábrica:** ambiente al doble y llama de 9 a 11, para jugar con el brillo en 0. Lo marcado con el
+  mouse brilla menos: con el brillo alto se quemaba en amarillo.

@@ -40,6 +40,8 @@ namespace Terror.Prueba3D
             new Vector2(480f, 150f), new Vector2(411f, 189f), new Vector2(480f, 150f), new Vector2(165f, 310f),
         };
 
+        private const float FuerzaLuna = 1.6f;
+
         private AudioSource audioFuente;
         private bool teleEncendida, asustando;
         private float proximoCuadro;
@@ -167,22 +169,37 @@ namespace Terror.Prueba3D
         }
 
         // La sombra de los cuernos sube por la pared que Luis está mirando, se queda y se retira.
+        // Una luz fría aclara la pared mientras tanto: negro sobre un cuarto a oscuras no se notaba (26/12).
         private IEnumerator CruzarSombra()
         {
             const float z = 5.7f;
             Vector2 lugar = LugarSombra[Mathf.Clamp(cambio.Actual, 0, LugarSombra.Length - 1)];
             Vector3 desde = CamaraPared3D.Punto(lugar.x - 54f, lugar.y + 90f, z), hasta = CamaraPared3D.Punto(lugar.x, lugar.y, z);
             var sombra = Nuevo("sombra", new Vector3(desde.x, desde.y, z), 236f);
+            var luna = new GameObject("Cuco_luna").AddComponent<Light>();
+            luna.transform.SetParent(transform, false);
+            luna.transform.position = new Vector3(hasta.x, hasta.y, z - 1.6f);
+            luna.type = LightType.Point;
+            luna.range = 4.5f;
+            luna.color = new Color(0.5f, 0.62f, 1f);
+            luna.shadows = LightShadows.None;
+            luna.intensity = 0f;
             Sonar(Pasos, 0f, 0.9f);
+            // La frase va con la sombra: antes esperaba turno y salía cuando ya se había ido.
+            CartelNarrativa.Instancia.Callar();
+            CartelNarrativa.Instancia.Decir(this, "Algo camina en el cuarto...", fuente);
             for (float t = 0f; t < 1.2f; t += Time.deltaTime)
             {
                 float p = Mathf.SmoothStep(0f, 1f, t / 1.2f);
                 sombra.transform.position = Vector3.Lerp(desde, hasta, p);
                 sombra.color = new Color(1f, 1f, 1f, p);
+                luna.intensity = FuerzaLuna * p;
                 yield return null;
             }
-            yield return new WaitForSeconds(1.4f);
+            yield return new WaitForSeconds(2.4f);
+            StartCoroutine(UIRuntime.Animar(0.5f, p => luna.intensity = FuerzaLuna * (1f - p)));
             yield return Fundir(sombra, 1f, 0f, 0.5f);
+            Destroy(luna.gameObject, 0.2f);
             Destroy(sombra.gameObject);
         }
 
