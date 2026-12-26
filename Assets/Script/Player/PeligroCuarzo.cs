@@ -43,7 +43,7 @@ namespace Terror
         private void Update()
         {
             var fm = FosforoManager.Instance;
-            if (fm == null || lleno || fm.PausadoPorInspeccion) return;
+            if (fm == null || lleno || fm.PausadoPorInspeccion || fm.SinGastar) return;
             if (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState != GameState.Juego) return;
 
             if (fm.Encendido)

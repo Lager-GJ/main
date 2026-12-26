@@ -368,8 +368,8 @@ namespace Terror.UI
         private const int MaximoEnFila = 3;
 
         // Un mensaje con tiempo de otro dueño que todavía no se terminó de leer.
-        private static bool TarjetaAbierta =>
-            TarjetaLectura.Instance != null && TarjetaLectura.Instance.isActiveAndEnabled;
+        private static bool TarjetaAbierta => CandadoNumerico.HojaALaVista ||
+            (TarjetaLectura.Instance != null && TarjetaLectura.Instance.isActiveAndEnabled);
 
         private bool OcupadoPorOtro(Object quien) =>
             dueno != null && dueno != quien && Time.unscaledTime < visibleHasta - 0.4f;
@@ -432,6 +432,17 @@ namespace Terror.UI
             if (grupo != null) grupo.alpha = 0f;
             if (fuenteAudio != null) fuenteAudio.Stop();
         }
+
+        /// <summary>Corta la frase de ese dueño, si es la que está en pantalla.</summary>
+        public static void Soltar(Object quien)
+        {
+            if (instancia == null || instancia.dueno != quien) return;
+            instancia.hoverActivo = false;
+            instancia.visibleHasta = 0f;
+        }
+
+        /// <summary>Hay un texto en pantalla.</summary>
+        public bool Hablando => grupo != null && grupo.alpha > 0.01f;
 
         public void SoltarHover(Object quien)
         {

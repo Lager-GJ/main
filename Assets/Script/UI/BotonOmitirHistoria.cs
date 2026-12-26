@@ -14,7 +14,7 @@ public class BotonOmitirHistoria : MonoBehaviour
     [SerializeField] private StoryManager historia;
 
     [Tooltip("Se usa solo si no hay StoryManager.")]
-    [SerializeField] private string escenaPorDefecto = "JUEGO";
+    [SerializeField] private string escenaPorDefecto = "Prueba3D_Cuarto";
 
     private bool cargando;
 

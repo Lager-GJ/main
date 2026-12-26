@@ -19,7 +19,7 @@ namespace Terror
     public class CinematicaPuerta : MonoBehaviour
     {
         [Header("Escena siguiente")]
-        [SerializeField] private string escenaSiguiente = "JUEGO";
+        [SerializeField] private string escenaSiguiente = "Prueba3D_Cuarto";
 
         [Header("Arte")]
         [SerializeField] private Sprite fondoPasillo;

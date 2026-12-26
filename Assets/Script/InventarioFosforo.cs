@@ -138,6 +138,8 @@ public class InventarioFosforo : MonoBehaviour
         return cajaGrande != null && cajaGrande.CapaAbierta;
     }
 
+    private Terror.CollarCuarzo collar;
+
     private void LateUpdate()
     {
         if (grupo == null) return;
@@ -145,7 +147,12 @@ public class InventarioFosforo : MonoBehaviour
         bool tapada = (cajaGrande != null || Time.frameCount % 20 == 0) && CajaGrandeEnPantalla();
         visible = Mathf.MoveTowards(visible, tapada ? 0f : 1f, Time.unscaledDeltaTime * 4f);
         grupo.alpha = visible;
-        if (grupoCuarzo != null) grupoCuarzo.alpha = visible;
+        // El cuarzo de la pantalla aparece recién cuando Luis encuentra el collar.
+        if (grupoCuarzo != null)
+        {
+            if (collar == null) collar = FindFirstObjectByType<Terror.CollarCuarzo>();
+            grupoCuarzo.alpha = collar == null || collar.Puesto ? visible : 0f;
+        }
     }
 
     // ---------- Armado ----------

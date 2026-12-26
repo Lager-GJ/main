@@ -384,7 +384,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 985d95a0aff44ad187731dd27a5023bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Terror.CinematicaPuerta
-  escenaSiguiente: JUEGO
+  escenaSiguiente: Prueba3D_Cuarto
   fondoPasillo: {fileID: 21300000, guid: 4f00cc1e654c4a6d8806e595ca10d37b, type: 3}
   hojaPuerta: {fileID: 21300000, guid: 2d1a77b7d9814b08b882383f01b985a9, type: 3}
   brilloFosforo: {fileID: 21300000, guid: c7173aca66284a3cbe32085163024e65, type: 3}

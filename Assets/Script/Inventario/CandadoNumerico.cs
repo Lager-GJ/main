@@ -68,6 +68,8 @@ namespace Terror
         [SerializeField] private string idPista2;
         [Tooltip("Marcado: no es un joyero. Hace falta tener las pistas para siquiera probar, y al acertar el objeto va directo al inventario (sin llave en el cuarto).")]
         [SerializeField] private bool entregaDirecta;
+        [Tooltip("Con algo conectado, la llave no se guarda sola: la suelta en el cuarto (LlaveQueCae) y hay que recogerla.")]
+        [SerializeField] private UnityEngine.Events.UnityEvent alSoltarLlave = new UnityEngine.Events.UnityEvent();
         [TextArea(1, 2)] [SerializeField] private string textoFaltanPistas = "No sé la clave...";
 
         [Header("Textos")]
@@ -104,8 +106,14 @@ namespace Terror
 
         /// <summary>Luis ya miró el candado (lo usa el objetivo).</summary>
         public bool SeIntento { get; private set; }
+        /// <summary>Ya se acertó la clave (lo usa el objetivo).</summary>
+        public bool Abierto => abierto;
 
         private bool Visible => panel != null && panel.activeSelf;
+
+        private static CandadoNumerico ultimo;
+        /// <summary>La hoja del candado está en pantalla: los textos de abajo esperan a que se vaya.</summary>
+        public static bool HojaALaVista => ultimo != null && ultimo.entregaDirecta && ultimo.Visible;
         private bool EnCuarto => contenedorMundo != null;
 
         // En el Input System las teclas de números no van en orden (Digit0 está después de Digit9).
@@ -150,6 +158,8 @@ namespace Terror
 
             Construir();
             ActualizarVista();
+            ultimo = this;
+            if (entregaDirecta) CartelNarrativa.Instancia.Callar();
             pi.Mostrar(panel, origenEnElCuarto != null ? origenEnElCuarto : transform);
 
             if (abierto && llaveTomada) Decir(textoVacio);
@@ -264,6 +274,16 @@ namespace Terror
 
         private IEnumerator EntregarDirectoPasos()
         {
+            if (alSoltarLlave.GetPersistentEventCount() > 0)
+            {
+                llaveTomada = true; // el neceser queda vacío; la llave está en el piso
+                if (PanelInspeccion.Instance != null && PanelInspeccion.Instance.VistaActual == panel)
+                    PanelInspeccion.Instance.Cerrar();
+                yield return EsperarSinPausa(0.35f);
+                alSoltarLlave.Invoke();
+                yield break;
+            }
+
             yield return EsperarSinPausa(1.2f);
             var inv = Inventario.Instance;
             if (inv != null && !string.IsNullOrEmpty(idLlave)) inv.Agregar(idLlave);
@@ -377,7 +397,7 @@ namespace Terror
             BotonPlano(tarjeta.gameObject, null); // un clic sobre la tarjeta no cierra
             placa = tarjeta.gameObject;
 
-            var textoTitulo = NuevoTexto("Titulo", tarjeta.transform, new Vector2(0f, 205f), new Vector2(760f, 70f), 52f, FontStyles.Normal, fuente);
+            var textoTitulo = NuevoTexto("Titulo", tarjeta.transform, new Vector2(0f, 238f), new Vector2(680f, 70f), 52f, FontStyles.Normal, fuente);
             textoTitulo.text = titulo;
             textoTitulo.color = ArteUI.Tinta;
 
@@ -420,20 +440,20 @@ namespace Terror
             }
 
             // La pista, abajo dentro de la tarjeta.
-            pista = NuevoTexto("Pista", tarjeta.transform, new Vector2(0f, -218f), new Vector2(760f, 70f), 30f, FontStyles.Italic, fuente);
-            pista.color = new Color(ArteUI.Tinta.r, ArteUI.Tinta.g, ArteUI.Tinta.b, 0.85f);
+            pista = NuevoTexto("Pista", tarjeta.transform, new Vector2(0f, -205f), new Vector2(660f, 120f), 38f, FontStyles.Italic, fuente);
+            pista.color = ArteUI.Tinta;
             pista.textWrappingMode = TextWrappingModes.Normal;
             pista.enableAutoSizing = true;
-            pista.fontSizeMin = 22f;
-            pista.fontSizeMax = 30f;
+            pista.fontSizeMin = 30f;
+            pista.fontSizeMax = 38f;
 
             panel.SetActive(false);
         }
 
-        private static readonly Vector2 TamTarjeta = new Vector2(900f, 580f);
+        private static readonly Vector2 TamTarjeta = new Vector2(900f, 740f);
         private static readonly Vector2 TamRueda = new Vector2(140f, 190f);
         private const float PasoRuedas = 170f;
-        private const float YRuedas = 0f;
+        private const float YRuedas = 35f;
         private const int RadioRueda = 10;
 
         // Flecha en "V" para subir o bajar una rueda. La zona de clic es más grande que el dibujo.

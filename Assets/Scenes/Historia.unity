@@ -1040,7 +1040,7 @@ MonoBehaviour:
   - {fileID: 740007001}
   - {fileID: 740008001}
   - {fileID: 740009001}
-  nombreDeLaEscenaDelJuego: JUEGO
+  nombreDeLaEscenaDelJuego: Prueba3D_Cuarto
   botonAnterior: {fileID: 970356001}
 --- !u!4 &675749961
 Transform:
@@ -3120,7 +3120,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BotonOmitirHistoria
   historia: {fileID: 675749960}
-  escenaPorDefecto: JUEGO
+  escenaPorDefecto: Prueba3D_Cuarto
 --- !u!1 &740020011
 GameObject:
   m_ObjectHideFlags: 0

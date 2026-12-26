@@ -17,6 +17,12 @@ namespace Terror
         void CerrarCapa();
     }
 
+    /// <summary>
+    /// Una capa en la que se sigue jugando (el primer plano de un mueble en 3D): Escape la
+    /// cierra, pero no impide usar las cosas que se ven dentro.
+    /// </summary>
+    public interface ICapaDeVista : ICapaEscape { }
+
     // Controla que "vista de primer plano" esta visible. Solo puede haber una
     // a la vez: mostrar una nueva oculta la anterior. Click en cualquier lado
     // (fuera de un objeto) o Escape cierra la que este abierta.
@@ -63,6 +69,9 @@ namespace Terror
 
         /// <summary>Hay algo abierto encima (una tarjeta, el inventario...).</summary>
         public bool HayCapaAbierta => CapaSuperior() != null;
+
+        /// <summary>Hay algo encima (una tarjeta, el inventario...) que no deja tocar el cuarto.</summary>
+        public bool HayCapaSobreLaVista { get { var c = CapaSuperior(); return c != null && !(c is ICapaDeVista); } }
 
         /// <summary>
         /// True si un Escape ahora lo resolvería este panel (cerrando una capa o la

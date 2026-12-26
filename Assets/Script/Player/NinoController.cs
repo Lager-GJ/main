@@ -36,6 +36,22 @@ public class NinoController : MonoBehaviour
     /// <summary>true mientras Luis camina.</summary>
     public bool Caminando { get; private set; }
 
+    /// <summary>
+    /// Con control externo, Luis no lee el teclado acá: otro script lo mueve (la prueba 3D,
+    /// que camina también hacia el fondo) y avisa con IndicarMovimiento, para que AspectoLuis
+    /// siga eligiendo el dibujo. Apagado por defecto: el juego 2D no cambia.
+    /// </summary>
+    public bool ControlExterno { get; set; }
+
+    /// <summary>Lo usa el control externo. mirando: 1 derecha, -1 izquierda, 0 = no cambia.</summary>
+    public void IndicarMovimiento(bool caminando, int mirando)
+    {
+        Caminando = caminando;
+        if (mirando != 0) Mirando = mirando > 0 ? 1 : -1;
+        if (animator != null && animator.enabled)
+            animator.SetBool("EstaCaminando", caminando);
+    }
+
     /// <summary>Cambia los límites del cuarto (cada pared tiene los suyos).</summary>
     public void SetLimites(float izquierdo, float derecho)
     {
@@ -68,6 +84,8 @@ public class NinoController : MonoBehaviour
     }
     private void Update()
     {
+        if (ControlExterno) return;
+
         // Con una ventana de objeto abierta el fósforo está pausado por inspección:
         // el niño no camina mientras el jugador lee, o tendría ventaja sobre la Presencia.
         if (Bloqueado || (FosforoManager.Instance != null && FosforoManager.Instance.PausadoPorInspeccion))
