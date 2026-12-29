@@ -8920,7 +8920,7 @@ MonoBehaviour:
   zoom: 0.272
   duracionZoom: 0.6
   duracionEstatica: 1.3
-  duracionReflejo: 0.4
+  duracionReflejo: 0.8
   sacudida: 18
   conLuz: 1
   colorLuz: {r: 0.6, g: 0.72, b: 1, a: 1}
@@ -13315,7 +13315,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Objetivo: encuentra la caja de galletas'
+  m_text: 'Objetivo: encuentra la lata de galletas'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f4445a0fd60e3841bbdf4e1a6a67ecf, type: 2}
   m_sharedMaterial: {fileID: 8075134317032868742, guid: 1f4445a0fd60e3841bbdf4e1a6a67ecf, type: 2}
@@ -13525,7 +13525,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Encuentra la caja de galletas
+  m_text: Encuentra la lata de galletas
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f4445a0fd60e3841bbdf4e1a6a67ecf, type: 2}
   m_sharedMaterial: {fileID: 8075134317032868742, guid: 1f4445a0fd60e3841bbdf4e1a6a67ecf, type: 2}

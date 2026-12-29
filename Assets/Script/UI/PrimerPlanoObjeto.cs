@@ -210,7 +210,17 @@ namespace Terror.UI
         public void Voltear()
         {
             if (!Visible || girando || Pausado() || datos == null) return;
-            StartCoroutine(datos.reverso != null ? Girar(null) : Mecer());
+            StartCoroutine(datos.reverso != null ? GirarYLeer() : Mecer());
+        }
+
+        // Al voltearlo con el botón, dice lo que hay de ese lado (el año detrás de la foto).
+        private IEnumerator GirarYLeer()
+        {
+            yield return Girar(null);
+            int i = datos?.dibujoPorTexto == null ? -1 : Array.IndexOf(datos.dibujoPorTexto, dibujo.sprite);
+            if (i < 0 || datos.textos == null || i >= datos.textos.Length) yield break;
+            pagina = i;
+            Decir(datos.textos[i]);
         }
 
         // Da vuelta el objeto. 'destino' = el dibujo que queda (null = el otro lado).

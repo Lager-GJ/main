@@ -83,6 +83,8 @@ public class FosforoManager : MonoBehaviour
     /// <summary>Dónde está la llama y hasta dónde alumbra ahora (se encoge al gastarse).</summary>
     public Vector2 PosicionLuz => luzFosforo != null ? (Vector2)luzFosforo.transform.position : (Vector2)transform.position;
     public float RadioLuz => luzFosforo != null ? luzFosforo.pointLightOuterRadius : float.MaxValue;
+    /// <summary>La llama no se gasta, pero Luis camina (mientras se enseña a moverse).</summary>
+    public bool SinGastar { get; set; }
     public bool PausadoPorInspeccion => motivosPausa.Count > 0;
     public float TiempoRestante => encendido ? tiempoRestanteQuemado : 0f;
     public float ProgresoRestante => encendido ? Mathf.Clamp01(tiempoRestanteQuemado / duracionFosforo) : 0f;
@@ -239,7 +241,7 @@ public class FosforoManager : MonoBehaviour
     {
         while (tiempoRestanteQuemado > 0f)
         {
-            if (motivosPausa.Count == 0)
+            if (motivosPausa.Count == 0 && !SinGastar)
                 tiempoRestanteQuemado -= Time.deltaTime;
 
             // Aunque esté pausado se refresca: el tiempo no avanza, pero la llama

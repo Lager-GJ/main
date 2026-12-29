@@ -35,9 +35,10 @@ namespace Terror.UI
             string objetivo =
                 cajon != null && cajon.Abierta ? "abre la lata de galletas" :
                 tuvoLlave ? "abre el cajón del armario" :
+                neceser != null && neceser.Abierto ? "recoge la llave" :
                 neceser != null && neceser.SeIntento ? "el neceser pide una clave" :
-                cajon != null && cajon.SeIntento ? "el cajón del armario tiene llave" :
-                "encuentra la caja de galletas";
+                cajon != null && cajon.SeIntento ? "busca la llave del armario" :
+                "encuentra la lata de galletas";
 
             string nuevo = "Objetivo: " + objetivo;
             if (texto.text != nuevo) texto.text = nuevo;

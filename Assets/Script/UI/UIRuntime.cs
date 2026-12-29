@@ -13,6 +13,19 @@ namespace Terror.UI
     /// </summary>
     public static class UIRuntime
     {
+        /// <summary>Lienzo propio a pantalla completa, con las medidas del diseño (1920 x 1080).</summary>
+        public static void Lienzo(GameObject go, int orden)
+        {
+            var canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = orden;
+            var escalador = go.AddComponent<CanvasScaler>();
+            escalador.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            escalador.referenceResolution = new Vector2(1920f, 1080f);
+            escalador.matchWidthOrHeight = 0.5f;
+            go.AddComponent<GraphicRaycaster>();
+        }
+
         public static RectTransform NuevoRect(string nombre, Transform padre, Vector2 posicion, Vector2 tamano)
         {
             var go = new GameObject(nombre, typeof(RectTransform));

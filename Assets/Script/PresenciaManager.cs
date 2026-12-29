@@ -53,6 +53,11 @@ public class PresenciaManager : MonoBehaviour
 
     public int Nivel => nivel;
 
+    /// <summary>Ya no hay vuelta atrás: en un instante se pierde.</summary>
+    public static event System.Action OnDerrotaInminente;
+
+    public AudioClip SonidoPasos => sonidoPasos;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -79,6 +84,14 @@ public class PresenciaManager : MonoBehaviour
 
     private void Start()
     {
+        // Las apariciones del Cuco solo tienen sentido en un cuarto con paredes.
+        if (Terror.ParedesCuarto.Instance != null)
+        {
+            var cuco = new GameObject("Cuco");
+            cuco.AddComponent<Terror.VistaCuco2D>();
+            cuco.AddComponent<Terror.AparicionesCuco>();
+        }
+
         // En Start() (no OnEnable) para que GameStateManager ya haya corrido su Awake().
         if (GameStateManager.Instance != null)
             GameStateManager.Instance.OnStateChanged += ManejarEstado;
@@ -162,6 +175,7 @@ public class PresenciaManager : MonoBehaviour
         if (derrotaEnCurso) yield break;
         derrotaEnCurso = true;
         Callar();
+        OnDerrotaInminente?.Invoke();
 
         if (segundosSilencioAntesDeDerrota > 0f)
             yield return new WaitForSeconds(segundosSilencioAntesDeDerrota);

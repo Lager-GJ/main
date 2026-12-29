@@ -3,7 +3,9 @@ using UnityEngine;
 namespace Terror
 {
     /// <summary>
-    /// El collar con el cuarzo que Luis lleva siempre puesto (2026-11-29). Dibuja el collar
+    /// El collar de cuarzo de la abuela. Luis no lo trae puesto: está en el cajón del velador y se
+    /// puede pasar por alto (2026-12-22). Por ahora solo avisa: el peligro (PeligroCuarzo) corre igual
+    /// con collar o sin él. Sin programar: que la primera vez que se llene se quiebre y salve a Luis. Dibuja el collar
     /// como un SpriteRenderer hijo, colgado del cuello. El cuarzo
     /// se dibuja con un material sin luz 2D (Sprite-Unlit-Default), así brilla
     /// aunque el cuarto esté a oscuras.
@@ -37,6 +39,21 @@ namespace Terror
         private Transform raiz;
         private float mostrado;
 
+        /// <summary>Luis lo recogió.</summary>
+        public bool Puesto { get; private set; }
+
+        /// <summary>Para "Intentar de nuevo": si ya lo tenía, vuelve con él.</summary>
+        public static bool RecogidoEnElIntentoAnterior { get; set; }
+
+        public Material MaterialSinLuz => material;
+
+        public void Poner()
+        {
+            Puesto = true;
+            RecogidoEnElIntentoAnterior = true;
+            if (dibujo != null) dibujo.enabled = true;
+        }
+
         private void Awake()
         {
             if (collar == null) return;
@@ -49,6 +66,7 @@ namespace Terror
 
             dibujo = go.AddComponent<SpriteRenderer>();
             dibujo.sprite = collar;
+            dibujo.enabled = Puesto;
             mostrado = CuarzoColor.Progreso();
             dibujo.color = CuarzoColor.Mezclar(mostrado);
             if (material != null) dibujo.sharedMaterial = material;

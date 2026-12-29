@@ -65,6 +65,7 @@ namespace Terror
         private TextMeshProUGUI aviso;
         private GameObject panel;
         private CanvasGroup grupoPanel;
+        private CanvasGroup grupoHoja;
         private RectTransform filaRanuras;
         private TextMeshProUGUI etiquetaNombre;
         private TextMeshProUGUI etiquetaDescripcion;
@@ -124,6 +125,14 @@ namespace Terror
             if (PuedeAbrir()) Abrir();
         }
 
+        // Con un objeto delante la hoja no se ve: sus textos asomaban detrás de la foto.
+        private void LateUpdate()
+        {
+            if (!Abierto || grupoHoja == null) return;
+            bool delante = (primerPlano != null && primerPlano.Visible) || (tarjeta != null && tarjeta.CapaAbierta);
+            grupoHoja.alpha = delante ? 0f : 1f;
+        }
+
         private static bool PuedeAbrir()
         {
             if (Time.timeScale == 0f) return false; // pausa o un paso del tutorial
@@ -148,6 +157,7 @@ namespace Terror
         {
             if (panel == null || Abierto) return;
             Rearmar();
+            CartelNarrativa.Instancia.Callar(); // la hoja tapaba a medias lo que se estaba leyendo
             panel.transform.SetAsLastSibling();
             if (tarjeta != null) tarjeta.transform.SetAsLastSibling();
             panel.SetActive(true);
@@ -290,26 +300,27 @@ namespace Terror
             BotonPlano(panel, Cerrar); // clic afuera: cierra
 
             // La tarjeta de papel (se estira con 9-slice, sin deformar las esquinas rotas).
-            var caja = NuevaImagen("Tarjeta", panel.transform, new Vector2(0f, 30f), new Vector2(1240f, 600f), ArteUI.Papel());
+            var caja = NuevaImagen("Tarjeta", panel.transform, new Vector2(0f, 30f), new Vector2(1240f, 700f), ArteUI.Papel());
             caja.type = Image.Type.Sliced;
             if (caja.sprite == null) caja.color = new Color(0.92f, 0.91f, 0.88f, 1f);
             BotonPlano(caja.gameObject, null); // clic sobre la tarjeta no cierra
+            grupoHoja = caja.gameObject.AddComponent<CanvasGroup>();
 
-            var tituloTexto = NuevoTexto("Titulo", caja.transform, new Vector2(0f, 198f), new Vector2(1000f, 70f), 52f, FontStyles.Normal, fuente);
+            var tituloTexto = NuevoTexto("Titulo", caja.transform, new Vector2(0f, 212f), new Vector2(1000f, 70f), 52f, FontStyles.Normal, fuente);
             tituloTexto.text = titulo;
             tituloTexto.color = ArteUI.Tinta;
 
-            filaRanuras = NuevoRect("Ranuras", caja.transform, new Vector2(0f, 25f), new Vector2(PasoCasillas * MaxRanuras, LadoCasilla));
+            filaRanuras = NuevoRect("Ranuras", caja.transform, new Vector2(0f, 60f), new Vector2(PasoCasillas * MaxRanuras, LadoCasilla));
 
             // Debajo de las casillas: el nombre y la descripción de la elegida.
-            etiquetaNombre = NuevoTexto("Nombre", caja.transform, new Vector2(0f, -130f), new Vector2(1000f, 50f), 38f, FontStyles.Normal, fuente);
+            etiquetaNombre = NuevoTexto("Nombre", caja.transform, new Vector2(0f, -80f), new Vector2(1000f, 50f), 40f, FontStyles.Normal, fuente);
             etiquetaNombre.color = ArteUI.Tinta;
-            etiquetaDescripcion = NuevoTexto("Descripcion", caja.transform, new Vector2(0f, -188f), new Vector2(1000f, 80f), 30f, FontStyles.Italic, fuente);
-            etiquetaDescripcion.color = new Color(ArteUI.Tinta.r, ArteUI.Tinta.g, ArteUI.Tinta.b, 0.85f);
+            etiquetaDescripcion = NuevoTexto("Descripcion", caja.transform, new Vector2(0f, -165f), new Vector2(960f, 110f), 36f, FontStyles.Italic, fuente);
+            etiquetaDescripcion.color = ArteUI.Tinta;
             etiquetaDescripcion.textWrappingMode = TextWrappingModes.Normal;
             etiquetaDescripcion.enableAutoSizing = true;
-            etiquetaDescripcion.fontSizeMin = 22f;
-            etiquetaDescripcion.fontSizeMax = 30f;
+            etiquetaDescripcion.fontSizeMin = 28f;
+            etiquetaDescripcion.fontSizeMax = 36f;
 
             panel.SetActive(false);
 

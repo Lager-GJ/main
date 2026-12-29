@@ -277,7 +277,7 @@ namespace Terror.UI
             grupo.interactable = false;
 
             // Diseño del equipo (2026-11-17): una banda que se oscurece hacia abajo y el
-            // texto centrado, de 967 px de ancho, empezando a 829 px del borde de arriba.
+            // texto centrado, de 967 px de ancho.
             var franja = new GameObject("Franja", typeof(RectTransform), typeof(Image));
             var rf = (RectTransform)franja.transform;
             rf.SetParent(transform, false);
@@ -319,8 +319,9 @@ namespace Terror.UI
 
         // Medidas del diseño, en píxeles de 1920 x 1080.
         private const float AnchoTexto = 967f;
-        private const float DesdeArriba = 829f;
-        private const float AltoFranja = 360f;
+        // El diseño decía 829, pero ahí el texto caía sobre las piernas de Luis (29/12).
+        private const float DesdeArriba = 940f;
+        private const float AltoFranja = 300f;
 
         private void OnDestroy()
         {
@@ -368,8 +369,8 @@ namespace Terror.UI
         private const int MaximoEnFila = 3;
 
         // Un mensaje con tiempo de otro dueño que todavía no se terminó de leer.
-        private static bool TarjetaAbierta =>
-            TarjetaLectura.Instance != null && TarjetaLectura.Instance.isActiveAndEnabled;
+        private static bool TarjetaAbierta => CandadoNumerico.HojaALaVista ||
+            (TarjetaLectura.Instance != null && TarjetaLectura.Instance.isActiveAndEnabled);
 
         private bool OcupadoPorOtro(Object quien) =>
             dueno != null && dueno != quien && Time.unscaledTime < visibleHasta - 0.4f;
@@ -432,6 +433,24 @@ namespace Terror.UI
             if (grupo != null) grupo.alpha = 0f;
             if (fuenteAudio != null) fuenteAudio.Stop();
         }
+
+        /// <summary>Corta la frase de ese dueño, si es la que está en pantalla.</summary>
+        public static void Soltar(Object quien)
+        {
+            if (instancia == null || instancia.dueno != quien) return;
+            instancia.hoverActivo = false;
+            instancia.visibleHasta = 0f;
+        }
+
+        /// <summary>Da por leída la frase de turno, sin tocar las que esperan.</summary>
+        public void Cortar()
+        {
+            hoverActivo = false;
+            visibleHasta = 0f;
+        }
+
+        /// <summary>Hay un texto en pantalla.</summary>
+        public bool Hablando => grupo != null && grupo.alpha > 0.01f;
 
         public void SoltarHover(Object quien)
         {

@@ -57,7 +57,7 @@ namespace Terror.UI
                  "<size=40%>\n\n</size> deja un espacio corto entre párrafos.")]
         [TextArea(3, 8)]
         [SerializeField] private string textoSegundaPagina =
-            "El cuarzo que llevas contigo reacciona ante una presencia cercana.<size=40%>\n\n</size>" +
+            "El collar de cuarzo de la abuela reacciona ante una presencia cercana. Búscalo.<size=40%>\n\n</size>" +
             "Mientras tu fósforo está encendido, su barra se llena y se vuelve roja. Cuanto más llena, más cerca estará el peligro.";
         [Tooltip("cuarzoHUD_Tintable.png: el cuarzo en blanco y negro. La segunda página lo muestra gris (sin peligro) y rojo " +
                  "(peligro cerca), con los colores de CuarzoColor. Vacío = la segunda página va solo con texto.")]
@@ -153,6 +153,13 @@ namespace Terror.UI
             if (k[Controles.Equivalente(teclaQueCierra)].wasPressedThisFrame) Siguiente();
         }
 
+        // Si ya lo tomó del cajón, no se le pide que lo busque.
+        private string TextoDelCollar()
+        {
+            var collar = FindFirstObjectByType<CollarCuarzo>();
+            return collar != null && collar.Puesto ? textoSegundaPagina.Replace(" Búscalo.", "") : textoSegundaPagina;
+        }
+
         private bool HaySegundaPagina => !string.IsNullOrEmpty(textoSegundaPagina);
 
         // Índice de la última página (0 = una sola, 2 = las tres).
@@ -182,7 +189,7 @@ namespace Terror.UI
             bool ultima = pagina > 0 && pagina == UltimaPagina;
             bool soloTexto = pagina == 2 || (pagina == 1 && cuarzo == null);
 
-            titulo.text = pagina == 0 ? textoPrimeraPagina : pagina == 1 ? textoSegundaPagina : textoTerceraPagina;
+            titulo.text = pagina == 0 ? textoPrimeraPagina : pagina == 1 ? TextoDelCollar() : textoTerceraPagina;
             posTitulo = pagina == 0 ? posTituloPrimera : (soloTexto ? posTituloSinImagenes : posTituloPrimera);
             rectTitulo.anchoredPosition = posTitulo;
             rectTitulo.sizeDelta = new Vector2(anchoTexto, soloTexto ? alturaTextoSinImagenes : alturaConImagenes);

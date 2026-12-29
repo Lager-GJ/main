@@ -11,9 +11,8 @@ namespace Terror
     /// Escape) — a diferencia de ManagerTutorial/TutorialManager, que solo pausan una
     /// vez al inicio de forma forzada. Usa Time.timeScale = 0, el mismo patrón que ya
     /// usan esos dos scripts, así que es consistente con el resto del proyecto.
-    /// Botones del panel: Continuar, Reiniciar, Configuración y Menú principal.
-    /// "Configuración" abre PanelOpciones (audio, imagen, controles, accesibilidad); el
-    /// viejo panelConfiguracion de la escena (solo volumen −/+) queda sin usar.
+    /// El menú es HojaPausa, armada en código (2026-12-26): Continuar, Opciones, Empezar de
+    /// nuevo y Menú principal. Los paneles viejos de las escenas quedan siempre apagados.
     /// La tecla de pausa se puede cambiar en Opciones → Controles; Escape siempre pausa.
     /// </summary>
     public class PauseManager : MonoBehaviour
@@ -22,7 +21,7 @@ namespace Terror
 
         public static PauseManager Instance { get; private set; }
 
-        [Tooltip("Panel de UI con las opciones de pausa (Continuar / Reiniciar / Configuración / Menú principal). Puede quedar vacío mientras no exista el diseño final.")]
+        [Tooltip("Panel viejo de pausa. Ya no se muestra: ahora es HojaPausa.")]
         [SerializeField] private GameObject panelPausa;
 
         [Tooltip("Panel viejo de configuración (solo volumen). Ya no se muestra: \"Configuración\" abre PanelOpciones, armado en código.")]
@@ -37,6 +36,7 @@ namespace Terror
         public bool EstaPausado { get; private set; }
 
         private float timeScaleAntesDePausar = 1f;
+        private HojaPausa hoja;
 
         private void Awake()
         {
@@ -97,6 +97,10 @@ namespace Terror
                 GameStateManager.Instance.CurrentState != GameState.Juego)
                 return;
 
+            // Con «¿Empezar de nuevo?» abierto, Escape vuelve a los botones.
+            if (EstaPausado && hoja.CerrarPregunta())
+                return;
+
             if (EstaPausado)
                 Reanudar();
             else
@@ -117,13 +121,10 @@ namespace Terror
             MostrarPanelPausa();
         }
 
-        // La pausa va al frente de su canvas: si no, los mensajes del tutorial (que están
-        // después en la jerarquía) quedaban dibujados encima de los botones.
         private void MostrarPanelPausa()
         {
-            if (panelPausa == null) return;
-            panelPausa.transform.SetAsLastSibling();
-            panelPausa.SetActive(true);
+            if (hoja == null) hoja = HojaPausa.Crear(this);
+            hoja.Mostrar();
         }
 
         /// <summary>Conectado al botón "Continuar" del panel de pausa.</summary>
@@ -134,17 +135,17 @@ namespace Terror
 
             EstaPausado = false;
             Time.timeScale = timeScaleAntesDePausar;
-
-            if (panelPausa != null)
-                panelPausa.SetActive(false);
-            if (panelConfiguracion != null)
-                panelConfiguracion.SetActive(false);
+            hoja.Ocultar();
             PanelOpciones.CerrarSiEstaAbierto();
         }
 
-        /// <summary>Botón "Reiniciar": vuelve a cargar la escena actual desde cero.</summary>
+        /// <summary>Botón "Empezar de nuevo": vuelve a cargar la escena actual desde cero.</summary>
         public void Reiniciar()
         {
+            // Si ya tenía los fósforos no repite el tutorial, igual que "Intentar de nuevo".
+            var partida = FindFirstObjectByType<Terror.Prueba3D.PartidaPrueba3D>();
+            if (partida != null) InicioCuarto.OmitirTutorial = partida.YaTieneFosforos;
+
             // timeScale es global y sobrevive a la recarga: sin esto la escena nueva
             // arrancaría congelada.
             Time.timeScale = 1f;
@@ -167,10 +168,7 @@ namespace Terror
         /// <summary>Botón "Configuración": cambia el panel de pausa por las opciones.</summary>
         public void AbrirConfiguracion()
         {
-            if (panelPausa != null)
-                panelPausa.SetActive(false);
-            if (panelConfiguracion != null)
-                panelConfiguracion.SetActive(false);
+            hoja.Ocultar();
 
             // Al volver de las opciones reaparece la pausa (si se sigue en pausa).
             PanelOpciones.Abrir(() =>

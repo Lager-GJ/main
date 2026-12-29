@@ -49,6 +49,9 @@ namespace Terror
         public int ParedActual => actual;
         public bool Cambiando => cambiando;
 
+        /// <summary>X del centro de una pared (0 = pared 1).</summary>
+        public float CentroX(int pared) => centrosX[Mathf.Clamp(pared, 0, centrosX.Length - 1)];
+
         private void Awake()
         {
             Instance = this;
