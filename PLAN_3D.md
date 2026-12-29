@@ -257,3 +257,13 @@ tapa. El objetivo dice «recoge la llave» mientras tanto. Falta el sonido de la
 - **Luis** toma el color de la llama también cuando se pone roja.
 - **Luz de fábrica:** ambiente al doble y llama de 9 a 11, para jugar con el brillo en 0. Lo marcado con el
   mouse brilla menos: con el brillo alto se quemaba en amarillo.
+
+## Flecha de salida y precarga (29/12)
+
+- **Flecha (`FlechaDeSalida3D`, pedido de David):** si se mantiene una tecla y un mueble no deja avanzar a
+  Luis, a los 0,35 s sale sobre su cabeza una flecha con la tecla para rodearlo. Apunta a la salida más
+  corta (`MovimientoLuis3D.BuscarSalida`) y se va cuando el paso queda libre. No sale en los bordes del
+  cuarto ni donde no hay paso cerca. Se agrega sola en Play: no está en la escena ni en el constructor.
+- **Tirones:** la primera entrada a cada pared frenaba el juego 100 a 320 ms en la web. `CambioPared3D`
+  dibuja las cuatro una vez detrás del negro al empezar; ahora el peor cuadro es de unos 30 ms.
+- Versión web completa: `~/proyectos/Games/lumbre-web/abrir.command` (no está en git). Chrome, 1080p: 60 fps.

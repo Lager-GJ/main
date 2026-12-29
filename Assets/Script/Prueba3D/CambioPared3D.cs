@@ -24,6 +24,22 @@ namespace Terror.Prueba3D
         public int Actual => actual;
         public bool Cambiando { get; private set; }
 
+        // La primera vez que se dibuja una pared, sus dibujos suben a la placa de video y el juego
+        // se frena hasta 0,3 s (medido en la web, 29/12). Se dibujan todas una vez, detrás del
+        // negro, apenas empieza. La pared actual no se apaga: su velador ya está en marcha.
+        private IEnumerator Start()
+        {
+            Cambiando = true;
+            CrearFundido();
+            negro.alpha = 1f;
+            for (int i = 0; i < paredes.Length; i++) paredes[i].SetActive(true);
+            yield return null;
+            yield return null;
+            for (int i = 0; i < paredes.Length; i++) if (i != actual) paredes[i].SetActive(false);
+            yield return Fundir(1f, 0f);
+            Cambiando = false;
+        }
+
         private void Update()
         {
             if (Cambiando || paredes.Length < 2 || camara.Enfocada || PartidaPrueba3D.Ocupado) return;
@@ -48,19 +64,20 @@ namespace Terror.Prueba3D
             Cambiando = false;
         }
 
+        private void CrearFundido()
+        {
+            var go = new GameObject("Fundido", typeof(Canvas), typeof(CanvasGroup), typeof(Image));
+            go.transform.SetParent(transform, false);
+            var canvas = go.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 500;
+            go.GetComponent<Image>().color = Color.black;
+            negro = go.GetComponent<CanvasGroup>();
+            negro.blocksRaycasts = false;
+        }
+
         private IEnumerator Fundir(float desde, float hasta)
         {
-            if (negro == null)
-            {
-                var go = new GameObject("Fundido", typeof(Canvas), typeof(CanvasGroup), typeof(Image));
-                go.transform.SetParent(transform, false);
-                var canvas = go.GetComponent<Canvas>();
-                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                canvas.sortingOrder = 500;
-                go.GetComponent<Image>().color = Color.black;
-                negro = go.GetComponent<CanvasGroup>();
-                negro.blocksRaycasts = false;
-            }
             for (float t = 0f; t < segundosFundido; t += Time.unscaledDeltaTime)
             {
                 negro.alpha = Mathf.Lerp(desde, hasta, t / segundosFundido);

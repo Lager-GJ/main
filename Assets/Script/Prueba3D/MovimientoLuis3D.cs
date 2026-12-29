@@ -42,6 +42,15 @@ namespace Terror.Prueba3D
 
         public Vector2 LimitesX => Lados(Posicion.y);
 
+        /// <summary>Las teclas apretadas si algo no lo deja avanzar en este cuadro; si no, cero.</summary>
+        public Vector2 TeclasTrabadas { get; private set; }
+
+        /// <summary>Se está caminando (o intentando) con las teclas.</summary>
+        public bool ConTeclas { get; private set; }
+
+        /// <summary>No atiende: pausa, tarjeta, primer plano...</summary>
+        public bool Quieto { get; private set; }
+
         // De cerca se ve menos cuarto a los lados: el límite depende de la distancia, para que
         // Luis no salga cortado (medio ancho visible del dibujo menos medio Luis).
         private Vector2 Lados(float z)
@@ -63,6 +72,7 @@ namespace Terror.Prueba3D
         {
             if (nino == null) nino = GetComponent<NinoController>();
             nino.ControlExterno = true;
+            if (camara != null) gameObject.AddComponent<FlechaDeSalida3D>().Configurar(this, camara);
         }
 
         /// <summary>Camina solo hasta ese punto del piso y al llegar llama a alLlegar.</summary>
@@ -101,6 +111,9 @@ namespace Terror.Prueba3D
         {
             var fm = FosforoManager.Instance;
             bool quieto = (PartidaPrueba3D.Ocupado && (camara == null || !camara.Enfocada)) || (fm != null && fm.PausadoPorInspeccion) || (camara != null && camara.Enfocada);
+            Quieto = quieto;
+            TeclasTrabadas = Vector2.zero;
+            ConTeclas = false;
             if (quieto)
             {
                 Detener();
@@ -112,7 +125,9 @@ namespace Terror.Prueba3D
             if (teclas != Vector2.zero)
             {
                 Detener(); // las teclas mandan sobre el clic
-                Mover(teclas.normalized * (velocidad * Time.deltaTime), teclas.x);
+                ConTeclas = true;
+                Vector2 andado = Mover(teclas.normalized * (velocidad * Time.deltaTime), teclas.x);
+                if (andado.sqrMagnitude < 1e-8f) TeclasTrabadas = teclas;
                 return;
             }
 
@@ -197,6 +212,41 @@ namespace Terror.Prueba3D
             for (int i = 1; i <= pasos; i++)
                 if (!Libre(Vector2.Lerp(desde, hasta, i / (float)pasos))) return true;
             return false;
+        }
+
+        /// <summary>
+        /// Un mueble le cierra el paso hacia 'quiere' (una sola dirección): ¿hacia qué costado hay
+        /// que caminar para rodearlo? False si el paso está libre, si es el borde del cuarto o si
+        /// no hay salida cerca.
+        /// </summary>
+        public bool BuscarSalida(Vector2 quiere, out Vector2 salida)
+        {
+            const float paso = 0.05f, hastaDonde = 1.6f;
+            salida = Vector2.zero;
+            Vector2 p = Posicion;
+            if (EnElBorde(p, quiere) || PasoLibre(p, quiere, 0.1f)) return false;
+
+            float mejor = float.MaxValue;
+            Vector2 costado = quiere.x != 0f ? Vector2.down : Vector2.right; // al empatar, hacia la cámara
+            foreach (Vector2 lado in new[] { costado, -costado })
+                for (float d = paso; d <= hastaDonde && d < mejor; d += paso)
+                {
+                    Vector2 q = p + lado * d;
+                    if (EnElBorde(p + lado * (d - paso), lado) || !Libre(Limitar(q))) break;
+                    if (EnElBorde(q, quiere) || !PasoLibre(q, quiere, 0.3f)) continue;
+                    mejor = d;
+                    salida = lado;
+                }
+            return salida != Vector2.zero;
+        }
+
+        private bool EnElBorde(Vector2 p, Vector2 hacia) => Vector2.Dot(Limitar(p + hacia * 0.05f) - p, hacia) < 0.01f;
+
+        private bool PasoLibre(Vector2 desde, Vector2 hacia, float largo)
+        {
+            for (float s = 0.05f; s <= largo + 0.001f; s += 0.05f)
+                if (!Libre(Limitar(desde + hacia * s))) return false;
+            return true;
         }
 
         private Vector2 LugarLibre(Vector2 p)

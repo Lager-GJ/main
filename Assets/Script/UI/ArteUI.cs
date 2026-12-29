@@ -35,6 +35,7 @@ namespace Terror.UI
         public const string IconoFosforoDisponible = "UI/Ícono · Estado=Disponible";
         public const string IconoFosforoGastado = "UI/Ícono · Estado=Gastado";
         public const string IconoCerrar = "UI/Ícono · Cerrar";
+        public const string FlechaSalida = "UI/Flecha_Salida"; // la de los botones de la historia, apunta a la derecha
         public const string CristalFondo = "UI/Cristal_Fondo";
         public const string CristalIcono = "UI/Cristal_Icono";
         public const string CristalBarraVacia = "UI/Cristal_BarraVacia";
