@@ -109,7 +109,7 @@ namespace Terror.Prueba3D
             CartelNarrativa.Instancia.Callar();
             StartCoroutine(Fundir(cuco, 0f, 1f, 0.5f));
             StartCoroutine(Acercarse(cuco.transform, escala));
-            StartCoroutine(EsconderInterfaz());
+            StartCoroutine(EsconderInterfaz(() => GameStateManager.Instance != null && GameStateManager.Instance.CurrentState == GameState.Juego, 0f));
         }
 
         private static IEnumerator Acercarse(Transform cuco, float escala)
@@ -121,20 +121,20 @@ namespace Terror.Prueba3D
             }
         }
 
-        // Fósforos, bolsa y objetivo se van mientras aparece; vuelven con la pantalla de derrota,
-        // que está en el mismo lienzo y los tapa.
-        private static IEnumerator EsconderInterfaz()
+        // Fósforos, bolsa y objetivo se van mientras aparece. En la derrota vuelven de golpe, con la
+        // pantalla que está en el mismo lienzo y los tapa; en el susto de la tele, de a poco.
+        private static IEnumerator EsconderInterfaz(System.Func<bool> mientras, float volver)
         {
             var fin = FindFirstObjectByType<PantallaDerrota>(FindObjectsInactive.Include);
             if (fin == null || fin.panelJumpscare == null) yield break;
             var lienzo = fin.panelJumpscare.GetComponentInParent<Canvas>(true).rootCanvas.gameObject;
             var grupo = lienzo.TryGetComponent<CanvasGroup>(out var g) ? g : lienzo.AddComponent<CanvasGroup>();
-            while (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState == GameState.Juego)
+            while (mientras())
             {
                 grupo.alpha = Mathf.MoveTowards(grupo.alpha, 0f, Time.unscaledDeltaTime / 0.25f);
                 yield return null;
             }
-            grupo.alpha = 1f;
+            yield return UIRuntime.Animar(volver, p => grupo.alpha = p);
         }
 
         private AudioClip Pasos => PresenciaManager.Instance != null ? PresenciaManager.Instance.SonidoPasos : null;
@@ -227,6 +227,7 @@ namespace Terror.Prueba3D
             asustando = true;
             FosforoManager.Instance?.PausarQuemado(this);
             camara.Enfocar(pixelTele, 0.4f, 0f);
+            StartCoroutine(EsconderInterfaz(() => camara.Enfocada, 0.4f));
             yield return Esperar(0.9f);
             pantallaTele.gameObject.SetActive(true);
             luzTele.enabled = true;

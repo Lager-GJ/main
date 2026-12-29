@@ -185,15 +185,18 @@ namespace Terror.Prueba3D
         }
 
         // Mueve con choque: si el paso entero choca, prueba solo de lado y solo de fondo (así se
-        // desliza a lo largo del mueble en lugar de frenar en seco).
+        // desliza a lo largo del mueble en lugar de frenar en seco), y al final en diagonal: el
+        // costado de la cama se abre hacia la cámara y a su derecha quedaba encerrado (29/12).
         private Vector2 Mover(Vector2 delta, float haciaX)
         {
             delta.y *= factorProfundidad;
             Vector2 antes = Posicion;
-            Vector2[] intentos = { antes + delta, new Vector2(antes.x + delta.x, antes.y), new Vector2(antes.x, antes.y + delta.y) };
-            foreach (var intento in intentos)
+            Vector2[] intentos = { antes + delta, new Vector2(antes.x + delta.x, antes.y), new Vector2(antes.x, antes.y + delta.y),
+                antes + new Vector2(delta.x - delta.y, delta.y + delta.x) * 0.5f, antes + new Vector2(delta.x + delta.y, delta.y - delta.x) * 0.5f };
+            for (int i = 0; i < intentos.Length; i++)
             {
-                Vector2 q = Limitar(intento);
+                Vector2 q = Limitar(intentos[i]);
+                if (i > 2 && q != intentos[i]) continue; // contra el borde del cuarto no se desliza
                 if ((q - antes).sqrMagnitude < 1e-10f || !Libre(q)) continue;
                 transform.position = new Vector3(q.x, transform.position.y, q.y);
                 break;
@@ -229,14 +232,20 @@ namespace Terror.Prueba3D
             float mejor = float.MaxValue;
             Vector2 costado = quiere.x != 0f ? Vector2.down : Vector2.right; // al empatar, hacia la cámara
             foreach (Vector2 lado in new[] { costado, -costado })
+            {
+                Vector2 q = p;
                 for (float d = paso; d <= hastaDonde && d < mejor; d += paso)
                 {
-                    Vector2 q = p + lado * d;
-                    if (EnElBorde(p + lado * (d - paso), lado) || !Libre(Limitar(q))) break;
+                    if (EnElBorde(q, lado)) break;
+                    // Por un costado inclinado se desliza, igual que Mover.
+                    if (Libre(Limitar(q + lado * paso))) q += lado * paso;
+                    else if (Libre(Limitar(q + (lado - quiere) * (paso * 0.5f)))) q += (lado - quiere) * (paso * 0.5f);
+                    else break;
                     if (EnElBorde(q, quiere) || !PasoLibre(q, quiere, 0.3f)) continue;
                     mejor = d;
                     salida = lado;
                 }
+            }
             return salida != Vector2.zero;
         }
 

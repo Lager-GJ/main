@@ -260,10 +260,23 @@ tapa. El objetivo dice «recoge la llave» mientras tanto. Falta el sonido de la
 
 ## Flecha de salida y precarga (29/12)
 
-- **Flecha (`FlechaDeSalida3D`, pedido de David):** si se mantiene una tecla y un mueble no deja avanzar a
-  Luis, a los 0,35 s sale sobre su cabeza una flecha con la tecla para rodearlo. Apunta a la salida más
-  corta (`MovimientoLuis3D.BuscarSalida`) y se va cuando el paso queda libre. No sale en los bordes del
+- **Flecha (`FlechaDeSalida3D`, pedido de David):** si Luis camina de lado y un mueble no lo deja avanzar, a
+  los 0,35 s sale sobre su cabeza una flecha con la tecla para rodearlo. Apunta a la salida más corta (`MovimientoLuis3D.BuscarSalida`) y se va cuando el paso queda libre. No sale en los bordes del
   cuarto ni donde no hay paso cerca. Se agrega sola en Play: no está en la escena ni en el constructor.
 - **Tirones:** la primera entrada a cada pared frenaba el juego 100 a 320 ms en la web. `CambioPared3D`
   dibuja las cuatro una vez detrás del negro al empezar; ahora el peor cuadro es de unos 30 ms.
 - Versión web completa: `~/proyectos/Games/lumbre-web/abrir.command` (no está en git). Chrome, 1080p: 60 fps.
+
+## Correcciones del video del 29/12
+
+- Menú: «Cuartos» ahora dice «Niveles». El objetivo dice siempre «lata» y «busca la llave del armario».
+- **Nombres de los objetos:** si Luis está en el lugar del nombre, va arriba del objeto o al costado de Luis.
+- **Frases:** bajaron de 829 a 940 px (`CartelNarrativa.DesdeArriba`), debajo de los pies de Luis. La hoja de
+  diseño del equipo decía 829: avisarles.
+- **Llave del neceser:** de 60 a 34 cm, menos brillante y más cerca del tocador. Al recogerla se corta la
+  frase anterior.
+- **Susto de la tele:** la bolsa, los fósforos y el objetivo se esconden mientras dura.
+- **Foto volteada:** en gris, provisoria hasta que llegue el dibujo.
+- **Letra:** al tomar un objeto como primera frase de la partida (sin tutorial) el texto salía rojo y en otra letra.
+- **Costado de la cama:** se abre hacia la cámara y Luis quedaba encerrado a la derecha con A y con S. Ahora
+  se desliza por los costados inclinados (`MovimientoLuis3D.Mover`), no contra los bordes del cuarto.

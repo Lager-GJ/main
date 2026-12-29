@@ -102,7 +102,7 @@ namespace Terror.UI
                 }
                 else
                     Texto(hoja, new Vector2(x, -218f), new Vector2(paso - 20f, 80f), 32f, FontStyles.Italic,
-                        hecho ? "Termina el cuarto anterior" : "Próximamente");
+                        hecho ? "Termina el nivel anterior" : "Próximamente");
             }
 
             var volver = Boton(new Vector2(0f, -345f), new Vector2(300f, 100f), "Volver", Cerrar);

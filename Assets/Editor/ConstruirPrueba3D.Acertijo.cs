@@ -132,7 +132,7 @@ public static partial class ConstruirPrueba3D
         UnityEventTools.AddPersistentListener(EventoDe(candado), neceser.Mostrar);
 
         // Al acertar, la llave cae al piso y se recoge con un clic.
-        var llave = LlaveEnElPiso(pared2.transform, new Vector3(0.5f, 0.008f, 4.8f), 0.6f, 62f);
+        var llave = LlaveEnElPiso(pared2.transform, new Vector3(0.5f, 0.008f, 5.2f), 0.34f, 62f);
         var cae = llave.AddComponent<LlaveQueCae>();
         Poner(cae, "salida", C.Punto(628f, 302f, ZTocador - 0.06f));
         Guardable(llave, "Recoger la llave", new Vector2(0.1f, 5f), "llave_armario", "La llave del armario. Abre el cajón de arriba.");
@@ -169,11 +169,11 @@ public static partial class ConstruirPrueba3D
         var go = Lamina("Llave_Piso", padre, Recurso<Texture2D>("Acertijos/Llave.png"),
             Esquina(-1f, 1f), Esquina(1f, 1f), Esquina(1f, -1f), Esquina(-1f, -1f));
         var mat = go.GetComponent<MeshRenderer>().sharedMaterial;
-        mat.SetColor("_BaseColor", new Color(1.7f, 1.45f, 0.85f)); // dorada: gris se perdía en la madera
+        mat.SetColor("_BaseColor", new Color(1.15f, 0.8f, 0.5f)); // apenas dorada: gris se perdía en la madera
         EditorUtility.SetDirty(mat);
         var zona = go.GetComponent<BoxCollider>();
         zona.center = new Vector3(0f, 0.04f, 0f);
-        zona.size = new Vector3(lado, 0.08f, lado * 0.7f);
+        zona.size = new Vector3(Mathf.Max(lado, 0.36f), 0.08f, Mathf.Max(lado * 0.7f, 0.26f));
         return go;
     }
 

@@ -6,8 +6,8 @@ using UnityEngine.UI;
 namespace Terror.Prueba3D
 {
     /// <summary>
-    /// Ayuda cuando Luis se traba (2026-12-29, pedido de David): si se mantiene una tecla y un
-    /// mueble no lo deja avanzar, sale sobre su cabeza una flecha con la tecla que hay que
+    /// Ayuda cuando Luis se traba (2026-12-29, pedido de David): si camina de lado y un mueble
+    /// no lo deja avanzar, sale sobre su cabeza una flecha con la tecla que hay que
     /// apretar para rodearlo. Se va cuando el paso queda libre.
     /// La agrega MovimientoLuis3D, que es quien sabe por dónde se sale.
     /// </summary>
@@ -62,12 +62,9 @@ namespace Terror.Prueba3D
             {
                 trabado += Time.deltaTime;
                 sinTeclas = 0f;
-                if (trabado >= Espera)
-                {
-                    // De lado primero: es como se cambia de pared.
-                    if (teclas.x != 0f && luis.BuscarSalida(new Vector2(Mathf.Sign(teclas.x), 0f), out _)) quiere = new Vector2(Mathf.Sign(teclas.x), 0f);
-                    else if (teclas.y != 0f) quiere = new Vector2(0f, Mathf.Sign(teclas.y));
-                }
+                // Solo de lado, que es como se recorre el cuarto. Hacia el fondo no hay nada que
+                // rodear: bajo las repisas la flecha mandaba en círculos (video del 29/12).
+                if (trabado >= Espera && teclas.x != 0f) quiere = new Vector2(Mathf.Sign(teclas.x), 0f);
             }
             else
             {

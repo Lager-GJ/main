@@ -26,6 +26,9 @@ namespace Terror.Prueba3D
         private TextMeshProUGUI etiqueta;
         private Canvas lienzo;
         private const float Separacion = 30f;
+        private const float AltoHud = 130f; // la bolsa, los fósforos y el objetivo
+        private Renderer dibujoLuis;
+        private int lugarEtiqueta; // el último lugar elegido, para que el nombre no salte
 
         public TMP_FontAsset Fuente => fuente;
 
@@ -78,9 +81,11 @@ namespace Terror.Prueba3D
             if (marcado != null) marcado.Marcar(true);
             etiqueta.text = marcado != null ? marcado.Etiqueta : "";
             etiqueta.enabled = marcado != null;
+            lugarEtiqueta = 0;
         }
 
-        // El objeto ya se ilumina solo; debajo va su nombre.
+        // El objeto ya se ilumina solo; debajo va su nombre. Si ahí está Luis, va arriba del
+        // objeto o al costado de Luis: escrito sobre él no se leía (video del 29/12).
         private void Rotular(Interactuable3D objeto)
         {
             Bounds b = objeto.Limites;
@@ -97,7 +102,38 @@ namespace Terror.Prueba3D
             max = Vector2.Min(max, vista.max);
             float k = lienzo.scaleFactor;
             if (etiqueta.text != objeto.Etiqueta) etiqueta.text = objeto.Etiqueta;
-            etiqueta.rectTransform.position = new Vector2((min.x + max.x) * 0.5f, Mathf.Max(min.y - Separacion * k, 30f * k));
+
+            Vector2 tamano = new Vector2(etiqueta.preferredWidth + 16f, 44f) * k;
+            Rect zonaLuis = EnPantalla(tamano);
+            float centro = Mathf.Clamp((min.x + max.x) * 0.5f, vista.xMin + tamano.x * 0.5f, vista.xMax - tamano.x * 0.5f);
+            float abajo = Mathf.Max(min.y - Separacion * k, 30f * k);
+            bool izquierda = centro < zonaLuis.center.x;
+            var lugares = new[]
+            {
+                new Vector2(centro, abajo),
+                new Vector2(centro, max.y + Separacion * k),
+                new Vector2(izquierda ? zonaLuis.xMin : zonaLuis.xMax, abajo),
+                new Vector2(izquierda ? zonaLuis.xMax : zonaLuis.xMin, abajo),
+            };
+            // Para volver a un lugar mejor pide un poco más de espacio: así no va y viene.
+            bool Sirve(Vector2 p, float extra) => (p.x <= zonaLuis.xMin - extra || p.x >= zonaLuis.xMax + extra || p.y <= zonaLuis.yMin - extra || p.y >= zonaLuis.yMax + extra)
+                && p.x - tamano.x * 0.5f >= vista.xMin - 1f && p.x + tamano.x * 0.5f <= vista.xMax + 1f && p.y <= vista.yMax - AltoHud * k;
+            int mejor = System.Array.FindIndex(lugares, p => Sirve(p, 0f));
+            if (!Sirve(lugares[lugarEtiqueta], 0f)) lugarEtiqueta = Mathf.Max(0, mejor);
+            else if (mejor < lugarEtiqueta && Sirve(lugares[mejor], 25f * k)) lugarEtiqueta = mejor;
+            etiqueta.rectTransform.position = lugares[lugarEtiqueta];
+        }
+
+        // Dónde no puede caer el centro del nombre: el dibujo de Luis más medio nombre por lado.
+        private Rect EnPantalla(Vector2 nombre)
+        {
+            if (dibujoLuis == null) dibujoLuis = luis.transform.Find("Luis_Dibujo").GetComponent<Renderer>();
+            Bounds b = dibujoLuis.bounds;
+            Vector2 abajo = cam.WorldToScreenPoint(new Vector3(b.center.x, b.min.y, b.center.z));
+            Vector2 arriba = cam.WorldToScreenPoint(new Vector3(b.center.x, b.max.y, b.center.z));
+            float alto = arriba.y - abajo.y, medio = alto * 0.29f; // hasta la mano que lleva el fósforo
+            return Rect.MinMaxRect(abajo.x - medio - nombre.x * 0.5f, abajo.y - nombre.y * 0.5f,
+                abajo.x + medio + nombre.x * 0.5f, arriba.y + nombre.y * 0.5f);
         }
 
         private void CrearEtiqueta()

@@ -121,7 +121,7 @@ namespace Terror.UI
 
             float y = 110f;
             primero = Boton(columna, ref y, "Jugar", () => StartCoroutine(Jugar("Historia")));
-            Boton(columna, ref y, "Cuartos", AbrirCuartos);
+            Boton(columna, ref y, "Niveles", AbrirCuartos);
             Boton(columna, ref y, "Opciones", AbrirOpciones);
             Boton(columna, ref y, "Créditos", () => StartCoroutine(Ir("CreditosPan", 0.3f)));
 #if !UNITY_WEBGL || UNITY_EDITOR
