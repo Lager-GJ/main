@@ -41,13 +41,14 @@ public static partial class ConstruirPrueba3D
         Poner(vista, "camara", camara);
         Poner(vista, "luis", luis.transform);
         Poner(vista, "material", sinLuz);
-        Poner(vista, "fuente", fuente);
         Poner(vista, "puertaArmario",
             armario.GetComponentsInChildren<PiezaQueAbre3D>(true).First(p => p.name == "Puerta_Derecha"));
 
-        // «Algo camina en el cuarto...» lo dice la vista junto con la sombra.
+        // Desde el segundo fósforo Luis ya no comenta lo que pasa: se ve y se oye (30/12).
         var presencia = new SerializedObject(Object.FindFirstObjectByType<EfectosPresencia>(FindObjectsInactive.Include));
-        presencia.FindProperty("niveles").GetArrayElementAtIndex(1).FindPropertyRelative("pensamiento").stringValue = "";
+        var niveles = presencia.FindProperty("niveles");
+        for (int i = 1; i < niveles.arraySize; i++)
+            niveles.GetArrayElementAtIndex(i).FindPropertyRelative("pensamiento").stringValue = "";
         presencia.ApplyModifiedPropertiesWithoutUndo();
 
         // La foto familiar, dada vuelta (pared 1).

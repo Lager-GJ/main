@@ -25,7 +25,6 @@ namespace Terror.Prueba3D
         [SerializeField] private Sprite[] estatica;
         [SerializeField] private Sprite reflejo;
         [SerializeField] private AudioClip sonidoEstatica, sonidoGolpe;
-        [SerializeField] private TMP_FontAsset fuente;
 
         // Lo más oscuro de cada pared, para que los ojos se noten.
         private static readonly Vector2[] LugarOjos =
@@ -140,7 +139,7 @@ namespace Terror.Prueba3D
         private AudioClip Pasos => PresenciaManager.Instance != null ? PresenciaManager.Instance.SonidoPasos : null;
 
         // ancho: en píxeles del dibujo, a la profundidad donde se pone.
-        private SpriteRenderer Nuevo(string nombre, Vector3 posicion, float ancho)
+        internal SpriteRenderer Nuevo(string nombre, Vector3 posicion, float ancho)
         {
             var go = new GameObject("Cuco_" + nombre);
             go.transform.SetParent(transform, false);
@@ -185,9 +184,7 @@ namespace Terror.Prueba3D
             luna.shadows = LightShadows.None;
             luna.intensity = 0f;
             Sonar(Pasos, 0f, 0.9f);
-            // La frase va con la sombra: antes esperaba turno y salía cuando ya se había ido.
-            CartelNarrativa.Instancia.Callar();
-            CartelNarrativa.Instancia.Decir(this, "Algo camina en el cuarto...", fuente);
+            CartelNarrativa.Instancia.Callar(); // sin comentario: se ve y se oye, no se explica (30/12)
             for (float t = 0f; t < 1.2f; t += Time.deltaTime)
             {
                 float p = Mathf.SmoothStep(0f, 1f, t / 1.2f);
@@ -240,9 +237,7 @@ namespace Terror.Prueba3D
             pantallaTele.sprite = null;
             asustando = false;
             EncenderTele(false);
-            yield return Esperar(0.5f);
-            CartelNarrativa.Instancia.Decir(this, "...¿Quién está ahí?", fuente);
-            yield return Esperar(0.6f);
+            yield return Esperar(1.1f);
             camara.Soltar();
             FosforoManager.Instance?.ReanudarQuemado(this);
         }

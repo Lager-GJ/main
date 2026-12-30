@@ -280,3 +280,28 @@ tapa. El objetivo dice «recoge la llave» mientras tanto. Falta el sonido de la
 - **Letra:** al tomar un objeto como primera frase de la partida (sin tutorial) el texto salía rojo y en otra letra.
 - **Costado de la cama:** se abre hacia la cámara y Luis quedaba encerrado a la derecha con A y con S. Ahora
   se desliza por los costados inclinados (`MovimientoLuis3D.Mover`), no contra los bordes del cuarto.
+
+## Más terror (30/12, rama `feat/terror`)
+
+El cuarto se veía acogedor. Pedido de David: que se sienta de terror. Nada de esto cambia las reglas
+para perder: la Presencia, el cuarzo y los 4 fósforos siguen igual.
+
+- **Luz más chica:** el fósforo alcanza 2,8 m (antes 7) y, con él encendido, el resto del cuarto queda
+  casi negro. Al apagarse, la vista tarda 5 s en acostumbrarse (`LuzFosforo3D`).
+- **Sombras que se vuelven caras** (`SombraConCara3D`): a oscuras, la sombra de unas hierbas, un florero o
+  una prenda se deforma en una cara. Con luz cerca vuelve a su forma y se deshace. Hay una por pared
+  desde el principio, dos desde el primer fósforo gastado y tres desde el tercero.
+  Lugares y tiempos: la tabla `CarasEnLaPared` de `ConstruirPrueba3D.Sombras.cs`.
+- **La sombra de Luis** (`SombraDeLuis3D`): con el fósforo encendido a veces le crecen cuernos; desde el
+  segundo fósforo gastado, aparece al lado la sombra del Cuco. Son figuras invisibles que tapan la luz.
+- **Ojos a oscuras** (`OjosAOscuras3D`): desde el primer fósforo gastado, cada vez más cerca. Encender los borra.
+- **Menos palabras:** se quitaron «Algo camina en el cuarto...», «Está aquí. Me está mirando.» y
+  «...¿Quién está ahí?». Queda «¿Abuelita...? ¿Eres tú?». «FREGASTE» no se toca (David).
+- **Silencio antes del susto:** `AudioManager.Callar(segundos)` calla la música y el ambiente. La
+  respiración y las voces del fósforo pasaron al canal de música y ambiente de Opciones.
+
+**Arte provisional**, hecho por código, en `Assets/Recursos/Sombras`. Cada textura guarda dos siluetas como
+distancia al borde (rojo = la sombra normal, verde = la cara), por eso una se deforma en la otra. Para
+reemplazarlas alcanza con que arte mande cada par en dos dibujos negros sobre blanco, del mismo tamaño.
+
+**Falta:** la respiración real y el sonido de encender el fósforo en el cuarto 3D, y probarlo con alguien nuevo.

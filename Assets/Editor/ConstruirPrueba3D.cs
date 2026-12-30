@@ -123,7 +123,7 @@ public static partial class ConstruirPrueba3D
         goLuz.transform.position = new Vector3(0f, 1f, 4f);
         var luz = goLuz.AddComponent<Light>();
         luz.type = LightType.Point;
-        luz.range = 7f;
+        luz.range = 2.8f; // solo alrededor de Luis: el resto queda negro (30/12; antes 7)
         luz.shadows = LightShadows.Soft;
         luz.shadowStrength = 0.92f;
         luz.shadowNearPlane = 0.1f;
@@ -141,6 +141,7 @@ public static partial class ConstruirPrueba3D
         TraerPartida(juego, escena);
         Acertijo(pared1, pared2, pared3, armario);
         Cuco(juego, pared1, pared3, pared4, armario);
+        Sombras(enOrden, luis, camara, cambio);
         EditorSceneManager.CloseScene(juego, true);
         EditorSceneManager.SaveScene(escena, Escena);
         Menu(pared1, luis, llama, camara);

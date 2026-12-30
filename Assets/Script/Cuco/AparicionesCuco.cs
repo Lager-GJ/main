@@ -129,6 +129,7 @@ namespace Terror
 
         private IEnumerator MostrarOjos()
         {
+            AudioManager.Callar(EsperaAntesDeMostrar + 0.6f);
             yield return new WaitForSeconds(EsperaAntesDeMostrar);
             while (!SePuedeMostrar()) yield return null;
             vista.Ojos(ParedActual);
@@ -146,6 +147,7 @@ namespace Terror
                 if (i >= 0)
                 {
                     var (aparicion, pared) = apariciones[i];
+                    AudioManager.Callar(EsperaAntesDeMostrar + 0.3f);
                     yield return new WaitForSeconds(EsperaAntesDeMostrar);
                     // Se pudo ir de la pared mientras tanto: se queda esperando.
                     if ((pared == TodasLasParedes ? ParedActual == 0 : ParedActual != pared) || !SePuedeMostrar() || !apariciones.Remove((aparicion, pared))) continue;

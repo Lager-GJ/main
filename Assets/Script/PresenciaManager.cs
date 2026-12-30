@@ -70,6 +70,7 @@ public class PresenciaManager : MonoBehaviour
         // Fuentes creadas en runtime para no tener que cablear AudioSources en la escena.
         fuenteRespiracion = CrearFuente(true);
         fuenteRuidos = CrearFuente(false);
+        Terror.AudioManager.MarcarMusica(fuenteRespiracion); // ambiente: se calla con AudioManager.Callar
     }
 
     private void OnEnable()
@@ -175,6 +176,7 @@ public class PresenciaManager : MonoBehaviour
         if (derrotaEnCurso) yield break;
         derrotaEnCurso = true;
         Callar();
+        Terror.AudioManager.Callar(segundosSilencioAntesDeDerrota);
         OnDerrotaInminente?.Invoke();
 
         if (segundosSilencioAntesDeDerrota > 0f)

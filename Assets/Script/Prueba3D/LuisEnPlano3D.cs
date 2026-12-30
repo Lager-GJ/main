@@ -31,6 +31,10 @@ namespace Terror.Prueba3D
         /// <summary>Fuerza de la llama cuando no hay FosforoManager (el menú de inicio).</summary>
         public float FuerzaFija { get; set; }
 
+        /// <summary>La sombra crece hacia arriba este tanto (0 = como Luis). La usa SombraDeLuis3D.</summary>
+        public float Estirar { get; set; }
+        public MeshRenderer Sombra => sombra;
+
         private void Awake()
         {
             bloque = new MaterialPropertyBlock();
@@ -69,6 +73,8 @@ namespace Terror.Prueba3D
             Bounds b = origen.sprite.bounds;
             dibujo.transform.localPosition = sombra.transform.localPosition = b.center;
             dibujo.transform.localScale = sombra.transform.localScale = new Vector3(b.size.x, b.size.y, 1f);
+            sombra.transform.localPosition += Vector3.up * (b.size.y * Estirar * 0.5f);
+            sombra.transform.localScale = new Vector3(b.size.x, b.size.y * (1f + Estirar), 1f);
             bloque.SetTexture(Mapa, origen.sprite.texture);
             // Mientras haya llama, Luis toma su color; el tono frío es solo para la oscuridad.
             Color llama = Color.Lerp(tonoConLuz, tonoAlMorir, fm != null ? fm.RojezLlama : 0f);
