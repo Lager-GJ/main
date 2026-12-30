@@ -41,6 +41,7 @@ namespace Terror
         private AudioMixerGroup grupoMusica;
         private AudioMixerGroup grupoEfectos;
         private float proximaRevision;
+        private float callarHasta, ambiente = 1f; // ambiente: 1 = suena normal, 0 = callado
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Arrancar()
@@ -96,8 +97,25 @@ namespace Terror
             EnrutarTodas();
         }
 
+        /// <summary>
+        /// Se calla la música y el ambiente estos segundos y vuelve de a poco. Los efectos siguen:
+        /// es el silencio de justo antes de un susto.
+        /// </summary>
+        public static void Callar(float segundos)
+        {
+            if (Instance != null) Instance.callarHasta = Mathf.Max(Instance.callarHasta, Time.unscaledTime + segundos);
+        }
+
         private void Update()
         {
+            bool callado = Time.unscaledTime < callarHasta;
+            float destino = callado ? 0f : 1f;
+            if (ambiente != destino)
+            {
+                ambiente = Mathf.MoveTowards(ambiente, destino, Time.unscaledDeltaTime / (callado ? 0.35f : 2f));
+                AplicarVolumenes();
+            }
+
             // Muchos scripts crean su AudioSource recién cuando lo necesitan: se revisan
             // de vez en cuando las fuentes que todavía no tienen grupo.
             if (Time.unscaledTime < proximaRevision) return;
@@ -168,7 +186,7 @@ namespace Terror
         {
             AudioListener.volume = Preferencias.VolMaster;
             if (mezcla == null) return;
-            mezcla.SetFloat(ParamMusica, ADecibeles(Preferencias.VolMusica));
+            mezcla.SetFloat(ParamMusica, ADecibeles(Preferencias.VolMusica * ambiente));
             mezcla.SetFloat(ParamEfectos, ADecibeles(Preferencias.VolSfx));
         }
 

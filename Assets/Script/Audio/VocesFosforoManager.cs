@@ -19,6 +19,8 @@ namespace Terror
 
         private float tiempoEncendido;
 
+        private void Start() => AudioManager.MarcarMusica(fuenteVoces); // ambiente: se calla con AudioManager.Callar
+
         private void OnEnable()
         {
             GameEvents.OnFosforoEncendido += ManejarEncendido;

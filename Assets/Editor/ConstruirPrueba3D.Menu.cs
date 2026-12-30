@@ -36,7 +36,9 @@ public static partial class ConstruirPrueba3D
             return copia;
         }
 
-        SoloLoQueSeVe(Copia(pared1.transform).gameObject);
+        var pared = Copia(pared1.transform).gameObject;
+        foreach (var s in pared.GetComponentsInChildren<SombraConCara3D>(true)) Object.DestroyImmediate(s.gameObject);
+        SoloLoQueSeVe(pared);
 
         // Luis a la derecha, mirando hacia los botones con el fósforo encendido.
         var luis = Copia(luisDelJuego);

@@ -25,15 +25,54 @@ namespace Terror.Prueba3D
         private Vector3 lugar;
         private bool prendida;
 
+        // Con la llama delante, lo que queda fuera de su luz se ve casi negro; al apagarse, los
+        // ojos se acostumbran de a poco a la oscuridad (2026-12-30).
+        private const float FondoConLlama = 0.22f, SegundosEnAcostumbrarse = 5f;
+        private Color fondo;
+        private float vista = 1f;
+
+        public static LuzFosforo3D Instancia { get; private set; }
+
+        /// <summary>1 = la vista ya se acostumbró a la oscuridad; baja con la llama encendida.</summary>
+        public float Vista => vista;
+
         /// <summary>Fuerza de la llama cuando no hay FosforoManager (el menú de inicio).</summary>
         public float FuerzaFija { get; set; }
 
-        private void Awake() => luz = GetComponent<Light>();
+        private void Awake()
+        {
+            luz = GetComponent<Light>();
+            Instancia = this;
+        }
+
+        private void Start() => fondo = RenderSettings.ambientLight; // en Awake todavía puede ser la de la escena anterior
+
+        private void OnDestroy()
+        {
+            if (Instancia == this) Instancia = null;
+        }
+
+        /// <summary>Cuánta luz del fósforo llega a ese punto: 1 = a un metro de la llama entera, 0 = nada.</summary>
+        public float Alumbra(Vector3 punto)
+        {
+            if (!luz.enabled) return 0f;
+            float d2 = Mathf.Max(0.01f, (punto - transform.position).sqrMagnitude), r = d2 / (luz.range * luz.range);
+            float borde = Mathf.Clamp01(1f - r * r); // la misma caída que usa URP
+            return luz.intensity / intensidad * borde * borde / d2;
+        }
+
+        private void AcostumbrarLaVista(float fuerza)
+        {
+            bool llama = fuerza > 0.25f;
+            vista = Mathf.MoveTowards(vista, llama ? FondoConLlama : 1f, Time.deltaTime / (llama ? 0.4f : SegundosEnAcostumbrarse));
+            RenderSettings.ambientLight = fondo * vista;
+        }
 
         private void LateUpdate()
         {
             var fm = FosforoManager.Instance;
             float fuerza = fm != null ? fm.FuerzaLlama : FuerzaFija;
+            AcostumbrarLaVista(fuerza);
             luz.enabled = fuerza > 0.001f;
             if (!luz.enabled) { prendida = false; return; }
 
